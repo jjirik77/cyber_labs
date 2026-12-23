@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ship It Safely: App Security & Privacy</title>
+<meta name="description" content="An interactive lesson on app security and privacy for high school and college students. Learners join a fictional startup and complete six reviews: CIA triad, SQL injection, cross-site scripting, password hashing and encryption, privacy by design and privacy law.">
+<style>
+
+:root{
+  --ink:#0f172a;--ink2:#334155;--mut:#64748b;--line:#e2e8f0;--bg:#f6f7f9;--card:#fff;
+  --safe:#0f766e;--safe-d:#115e59;--safe-l:#e6f4f2;--safe-m:#99d5cd;
+  --risk:#c2410c;--risk-l:#fff1eb;--risk-m:#fdba9d;
+  --gold:#a16207;--gold-l:#fef9e7;--kw:#4338ca;--kw-l:#eef2ff;
+  --r:12px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex;overflow:hidden}
+button,select{font:inherit}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;z-index:9;background:#fff;padding:8px}
+
+/* sidebar */
+nav{width:248px;flex:none;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 12px 12px}
+.brand{display:flex;gap:10px;align-items:center;margin:0 6px 4px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--safe);display:grid;place-items:center}
+.brand b{font-size:15px;line-height:1.2;display:block}.brand small{color:var(--mut);font-size:12px}
+.story{margin:12px 6px 14px;font-size:12.5px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:9px 11px}
+.story b{color:var(--ink)}
+.mods{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.mod{display:flex;gap:10px;align-items:center;padding:8px 9px;border-radius:10px;color:var(--ink2);text-decoration:none;font-size:14px;line-height:1.3}
+.mod:hover{background:var(--bg)}
+.mod.cur{background:var(--safe-l);color:var(--ink);font-weight:600}
+.mod .ring{width:30px;height:30px;flex:none;position:relative}
+.mod .ring svg{position:absolute;inset:0}
+.mod .ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mut)}
+.mod.cur .ring span{color:var(--safe)}.mod.done .ring span{color:#fff}
+.mod small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.navfoot{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding:0 6px}
+.navfoot a{font-size:13px;color:var(--safe-d);text-decoration:none;font-weight:600}
+.navfoot p{margin:0;font-size:11.5px;color:var(--mut)}
+
+/* main */
+main{flex:1;min-width:0;display:flex;flex-direction:column;height:100vh}
+.top{display:flex;align-items:center;gap:14px;padding:12px 24px;border-bottom:1px solid var(--line);background:#fff}
+.ticket{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.tag{font:600 11.5px var(--mono);color:var(--risk);background:var(--risk-l);border:1px solid var(--risk-m);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.tag.ok{color:var(--safe);background:var(--safe-l);border-color:var(--safe-m)}
+.ticket h1{font-size:18px;margin:0;line-height:1.3}
+.ticket .from{font-size:12.5px;color:var(--mut)}
+.timer{font-size:12.5px;color:var(--mut);white-space:nowrap}
+.body{flex:1;min-height:0;display:grid;grid-template-columns:300px 1fr;gap:18px;padding:16px 24px}
+.col{min-height:0;display:flex;flex-direction:column;gap:12px}
+.memo{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 15px}
+.memo p{margin:0;color:var(--ink2);font-size:14px}
+.memo .who{display:flex;gap:9px;align-items:center;margin-bottom:6px;font-size:12.5px;color:var(--mut)}
+.avatar{width:26px;height:26px;border-radius:50%;background:#e0e7ff;color:#3730a3;font-weight:700;font-size:11.5px;display:grid;place-items:center}
+.analogy{background:var(--gold-l);border:1px solid #f4e1a1;border-radius:var(--r);padding:12px 14px}
+.analogy b{font-size:12px;color:var(--gold);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:3px}
+.analogy p{margin:0;color:var(--ink2);font-size:14px}
+.analogy em{font-style:normal;font-weight:700;color:var(--ink)}
+.steps{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;flex:1;min-height:0;overflow:auto}
+.steps h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 8px}
+.steps ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.steps li{display:grid;grid-template-columns:22px 1fr;gap:9px;align-items:start;font-size:13.5px;color:var(--ink2);line-height:1.45}
+.steps li .ck{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;margin-top:1px}
+.steps li.done{color:var(--mut)}.steps li.done .ck{background:var(--safe);border-color:var(--safe)}
+.steps li.now{color:var(--ink);font-weight:600}.steps li.now .ck{border-color:var(--safe)}
+.steps code,.hint code{font:600 12.5px var(--mono);background:var(--bg);border:1px solid var(--line);padding:0 5px;border-radius:5px;color:var(--risk);cursor:pointer;white-space:nowrap}
+.hint{font-size:12.5px;color:var(--mut);margin:8px 0 0}
+
+/* lab */
+.lab{background:var(--card);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.labhead{display:flex;align-items:center;gap:12px;padding:9px 14px;border-bottom:1px solid var(--line)}
+.labhead b{font-size:14px;flex:1}
+.switch{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px}
+.switch button{border:0;background:none;padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--mut);cursor:pointer}
+.switch button[aria-pressed=true].v{background:var(--risk);color:#fff}
+.switch button[aria-pressed=true].s{background:var(--safe);color:#fff}
+.ctrl{display:flex;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line);background:#fbfcfd}
+.ib{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink2);flex:none}
+.ib:hover:not(:disabled){border-color:var(--safe);color:var(--safe)}.ib:disabled{opacity:.35;cursor:default}
+.ib.play{width:auto;padding:0 10px;gap:5px;display:flex;font-size:12.5px;font-weight:600;background:var(--ink);color:#fff;border-color:var(--ink)}
+.ctrl select{font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:#fff;color:var(--ink2)}
+.cap{flex:1;min-width:0;font-size:13.5px;color:var(--ink);line-height:1.35;padding-left:8px;border-left:3px solid var(--safe);margin-left:4px;min-height:36px;display:flex;align-items:center}
+.cap .n{font:700 11.5px var(--mono);color:var(--safe);margin-right:8px;white-space:nowrap}
+.stage{flex:1;min-height:0;padding:10px 14px 12px;display:grid;grid-template-columns:300px 30px 1fr;grid-template-rows:auto 16px 1fr;gap:0}
+.box{border:1.5px solid var(--line);border-radius:12px;padding:7px 10px;background:#fff;position:relative;transition:border-color .25s,box-shadow .25s;min-width:0}
+.box.on{border-color:var(--safe);box-shadow:0 0 0 4px var(--safe-l)}
+.box.on.bad{border-color:var(--risk);box-shadow:0 0 0 4px var(--risk-l)}
+.lbl{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.num{width:19px;height:19px;border-radius:50%;background:var(--ink);color:#fff;font:700 11px var(--mono);display:grid;place-items:center;flex:none;letter-spacing:0}
+.box.on .num{background:var(--safe)}
+.lbl small{text-transform:none;letter-spacing:0;font-weight:500;color:var(--mut);font-size:12px}
+/* form */
+.fm label{display:block;font-size:11.5px;color:var(--mut);font-weight:600;margin-top:2px}
+.fm input{width:100%;font:13px var(--mono);padding:5px 7px;border:1.5px solid #cbd5e1;border-radius:7px;color:var(--ink)}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:6px}.fb{display:flex;gap:6px;align-items:stretch;margin-top:6px}
+.fm input:focus{border-color:var(--safe);outline:none;box-shadow:0 0 0 3px var(--safe-l)}
+.fm .go{flex:none;border:0;background:var(--ink);color:#fff;border-radius:7px;padding:7px;font-weight:600;cursor:pointer;font-size:13.5px}
+.status{flex:1;font-size:12px;border-radius:7px;padding:6px 8px;line-height:1.35;background:var(--bg);color:var(--mut)}
+.status.ok{background:var(--safe-l);color:var(--safe-d)}.status.bad{background:var(--risk-l);color:var(--risk)}
+/* connectors */
+.ch,.cv{position:relative;display:flex;align-items:center;justify-content:center}
+.ch::before{content:"";position:absolute;left:4px;right:4px;top:50%;border-top:2px dashed #cbd5e1}
+.ch::after{content:"";position:absolute;right:2px;top:calc(50% - 5px);border:5px solid transparent;border-left:7px solid #cbd5e1;border-right:0}
+.cv::before{content:"";position:absolute;top:2px;bottom:2px;left:50%;border-left:2px dashed #cbd5e1}
+.cv::after{content:"";position:absolute;bottom:0;left:calc(50% - 5px);border:5px solid transparent;border-top:7px solid #cbd5e1;border-bottom:0}
+.pk{position:absolute;z-index:3;font:600 10.5px var(--mono);background:var(--ink);color:#fff;border-radius:999px;padding:2px 7px;white-space:nowrap;opacity:0;pointer-events:none}
+.pk.bad{background:var(--risk)}.pk.good{background:var(--safe)}
+.ch .pk.go{animation:goH var(--d,900ms) ease-in-out forwards}
+.cv .pk.go{animation:goV var(--d,900ms) ease-in-out forwards}
+@keyframes goH{0%{left:-150px;opacity:0}15%{opacity:1}85%{opacity:1}100%{left:30px;opacity:0}}
+@keyframes goV{0%{top:-14px;opacity:0}15%{opacity:1}85%{opacity:1}100%{top:20px;opacity:0}}
+/* app server */
+.slip{font:13px/1.75 var(--mono);background:#fbfbf8;border:1px solid #e7e5dc;border-radius:8px;padding:6px 9px;color:var(--ink2);word-break:break-word;
+  background-image:repeating-linear-gradient(transparent,transparent 21px,#efeee7 22px)}
+.slip .k{color:var(--kw);font-weight:600}.slip .blank{color:#94a3b8}.slip .q{color:var(--safe);font-weight:700}
+.u{background:var(--risk-l);color:var(--risk);border-radius:4px;padding:0 2px;box-shadow:inset 0 -2px var(--risk-m);font-weight:700}
+.u.plain{background:var(--safe-l);color:var(--safe-d);box-shadow:inset 0 -2px var(--safe-m)}
+.pop{animation:pop .45s ease-out both}
+@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.96)}to{opacity:1;transform:none}}
+.env{margin-top:7px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mut)}
+.env span{font:12.5px var(--mono);background:var(--safe-l);border:1.5px solid var(--safe-m);border-radius:6px;padding:1px 7px;color:var(--safe-d)}
+.env b{font-weight:600;color:var(--safe-d)}
+/* database */
+.db{grid-column:1/-1;display:grid;grid-template-columns:1fr 30px 178px;grid-template-rows:auto 10px 1fr;border:1.5px dashed #cbd5e1;border-radius:14px;padding:9px 11px 11px;background:#fbfcfd;min-height:0;position:relative}
+.dbtag{position:absolute;top:-10px;left:14px;background:#fff;padding:0 8px;font-size:11.5px;font-weight:700;color:var(--ink2);display:flex;gap:6px;align-items:center}
+.parser{grid-column:1/-1}
+.chips{display:flex;flex-wrap:wrap;gap:4px;min-height:28px;align-items:center}
+.chip{font:12.5px var(--mono);padding:1px 7px;border-radius:6px;border:1.5px solid var(--line);background:#fff;color:var(--ink2);white-space:pre}
+.chip.kw{color:var(--kw);background:var(--kw-l);border-color:#c7d2fe;font-weight:600}
+.chip.id{color:#0f172a;background:#f1f5f9}
+.chip.str,.chip.num{color:#854d0e;background:#fefce8;border-color:#fde68a}
+.chip.op{color:var(--ink2)}
+.chip.param{color:var(--safe-d);background:var(--safe-l);border-color:var(--safe-m);font-weight:700}
+.chip.cm{color:#94a3b8;text-decoration:line-through;background:#f8fafc}
+.chip.user{border-style:dashed;border-color:var(--risk);box-shadow:0 0 0 2px var(--risk-l)}
+.chip.err{color:#fff;background:var(--risk);border-color:var(--risk)}
+.chips .chip{animation:pop .35s ease-out both}
+.legend{display:flex;gap:12px;font-size:11.5px;color:var(--mut);margin-top:5px;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:4px;border:1.5px solid var(--line)}
+.legend .lu{border:1.5px dashed var(--risk);background:var(--risk-l)}
+.meaning{margin-top:6px;font-size:13px;color:var(--ink2);min-height:24px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.cl{font:12.5px var(--mono);border:1.5px solid var(--line);border-radius:7px;padding:1px 7px;background:#fff;white-space:nowrap}
+.cl b{font:700 10.5px var(--mono);margin-left:6px;padding:0 5px;border-radius:4px}
+.cl.t{border-color:#86efac;background:#f0fdf4}.cl.t b{background:#16a34a;color:#fff}
+.cl.f{border-color:#fecaca;background:#fef2f2}.cl.f b{background:#dc2626;color:#fff}
+.cl .from{color:var(--risk);font-weight:700}
+.op2{font:700 12px var(--mono);color:var(--kw)}
+.ign{font:12px var(--mono);color:#94a3b8;text-decoration:line-through}
+.igl{font-size:11.5px;color:var(--mut);font-style:italic}
+.exec{min-height:0;display:flex;flex-direction:column}
+.check{font-size:12.5px;min-height:24px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:5px}
+.check .rn{font-weight:700;color:var(--ink2);margin-right:2px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-bottom:1px solid var(--line)}
+td{padding:2px 8px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12.5px;transition:background .25s}
+td.mk{width:70px;font-family:inherit;font-size:12px;font-weight:700}
+tr.scan td{background:#fefce8}
+tr.scan td:first-child{box-shadow:inset 3px 0 #eab308}
+tr.yes td{background:var(--risk-l)}tr.yes td.mk{color:var(--risk)}
+tr.yes.good td{background:var(--safe-l)}tr.yes.good td.mk{color:var(--safe-d)}
+tr.no td{color:#94a3b8}tr.no td.mk{color:#94a3b8}
+.note{font-size:11.5px;color:var(--mut);margin-top:4px}
+.res{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink2)}
+.res .big{font:700 26px/1 system-ui;color:var(--ink)}
+.res .out{border-radius:8px;padding:7px 9px;font-size:12.5px;line-height:1.4}
+.res .out.bad{background:var(--risk-l);color:var(--risk)}.res .out.ok{background:var(--safe-l);color:var(--safe-d)}.res .out.n{background:var(--bg);color:var(--mut)}
+.wait{color:#94a3b8;font-size:12.5px;font-style:italic}
+
+.foot{display:flex;align-items:center;justify-content:space-between;padding:10px 24px;border-top:1px solid var(--line);background:#fff}
+.btn{border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:7px 16px;border-radius:9px;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--safe);border-color:var(--safe);color:#fff}
+.btn.primary:disabled{background:#cbd5e1;border-color:#cbd5e1;cursor:not-allowed}
+.btn.ghost{border-color:transparent;color:var(--safe-d)}
+.dots{display:flex;gap:6px}.dot{width:8px;height:8px;border-radius:50%;background:var(--line)}.dot.on{background:var(--safe)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.pk{display:none}}
+@media (max-width:1100px){body{overflow:auto;display:block}nav{width:auto;border-right:0;border-bottom:1px solid var(--line)}.mods{flex-direction:row;flex-wrap:wrap}.navfoot,.story{display:none}
+ main{height:auto}.body{grid-template-columns:1fr}.stage{grid-template-columns:1fr;grid-template-rows:auto}.ch{height:22px}.ch::before,.ch::after{display:none}.db{grid-template-columns:1fr}.db .ch{display:none}}
+
+/* ===== shared additions for modules 1, 3-6 ===== */
+.linkbtn{background:none;border:0;padding:0;color:var(--mut);text-decoration:underline;cursor:pointer;font-size:12.5px;text-align:left}
+.small{font-size:12.5px;color:var(--mut)}
+.minor{font-size:12px;color:var(--mut);line-height:1.4;margin:4px 0 0}
+.center{text-align:center}
+.fl{display:block;font-size:11.5px;color:var(--mut);font-weight:600;margin:4px 0 2px}
+.lab input:not([type]),.lab input[type=text]{width:100%;font:13px var(--mono);padding:5px 7px;border:1.5px solid #cbd5e1;border-radius:7px;color:var(--ink);min-width:0}
+.lab input:focus{border-color:var(--safe);outline:none;box-shadow:0 0 0 3px var(--safe-l)}
+.go{flex:none;border:0;background:var(--ink);color:#fff;border-radius:7px;padding:6px 12px;font-weight:600;cursor:pointer;font-size:13px}
+.go:disabled{background:#cbd5e1;cursor:not-allowed}
+.go.alt{background:#fff;color:var(--ink2);border:1.5px solid var(--line)}
+.go.alt:disabled{color:#cbd5e1;background:#fff}
+.go.wide{width:100%;margin-top:6px;padding:7px}
+.mono{font-family:var(--mono)}
+.lab{display:flex;flex-direction:column;min-height:0}
+.tabpane{flex:1;min-height:0;display:flex;flex-direction:column}
+.tabpane[hidden]{display:none}
+
+/* tabs + segmented */
+.tabs{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:10px}
+.tabs button{border:0;background:none;padding:5px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:9px;overflow:hidden;background:#fff;margin:2px 0 4px}
+.seg button{flex:1;border:0;background:none;padding:5px 8px;font-size:12.5px;font-weight:600;color:var(--mut);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-checked=true]{background:var(--ink);color:#fff}
+.seg.sm button{padding:3px 8px;font-size:12px}
+
+/* ---- module 1 ---- */
+.m1{flex:1;min-height:0;display:grid;grid-template-columns:1fr;grid-template-rows:auto auto auto 1fr;gap:10px;padding:12px 16px}
+.m1cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;min-height:62px}
+.m1card{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35;color:var(--ink2);cursor:grab;box-shadow:0 1px 2px rgba(15,23,42,.05);transition:transform .15s,border-color .15s}
+.m1card:hover{transform:translateY(-2px);border-color:#cbd5e1}
+.m1card.sel{border-color:var(--ink);box-shadow:0 0 0 3px #e2e8f0;transform:translateY(-2px)}
+.m1card.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.m1done{grid-column:1/-1;margin:0;color:var(--safe-d);font-weight:600;font-size:13.5px;align-self:center}
+.m1bins{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.m1bin{display:flex;flex-direction:column;text-align:left;border:2px solid var(--line);background:#fbfcfd;border-radius:12px;padding:9px 10px;min-height:150px;cursor:default;transition:border-color .2s,background .2s}
+.m1bin.ready{cursor:pointer;border-style:dashed;border-color:#94a3b8}
+.m1bin.ready:hover,.m1bin.over{border-color:var(--safe);background:var(--safe-l)}
+.m1bin .bh{display:flex;gap:8px;align-items:center;color:var(--safe-d)}
+.m1bin .bh b{display:block;color:var(--ink);font-size:14px}.m1bin .bh small{color:var(--mut);font-size:12px}
+.m1bin .bl{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.m1in{font-size:12px;line-height:1.3;background:#fff;border:1px solid var(--line);border-left:3px solid var(--safe);border-radius:6px;padding:4px 7px;color:var(--ink2)}
+.m1in.pop{animation:pop .45s ease-out both}
+.m1why{font-size:13.5px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:8px 12px;min-height:38px}
+span.ok{color:var(--safe-d);font-weight:700}span.no{color:var(--risk);font-weight:700}
+.m1q{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;align-self:start}
+.qq{margin:0 0 8px;font-size:14px}
+.opts{display:flex;flex-direction:column;gap:5px}
+.opt{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer;color:var(--ink2)}
+.opt:hover{border-color:#cbd5e1}.opt.right{border-color:var(--safe);background:var(--safe-l);color:var(--safe-d);font-weight:600}.opt.wrong{border-color:var(--risk-m);background:var(--risk-l);color:var(--risk)}
+.why{font-size:13px;color:var(--ink2);margin:7px 0 0;min-height:1em}
+
+/* ---- module 3 ---- */
+.box form{margin:0}
+.slip.html{font-size:12.5px;line-height:1.7}
+.chip.txt{background:#fff}
+.chip.code{color:#fff;background:#dc2626;border-color:#dc2626;font-weight:600}
+.chip.kw.danger{color:#b91c1c;background:#fee2e2;border-color:#fca5a5}
+.chip.user.code{box-shadow:0 0 0 2px #fecaca}
+.db:has(#x3s5){grid-template-columns:1fr 30px 270px}
+.cmts{list-style:none;margin:0;padding:0;font-size:13px;display:flex;flex-direction:column;gap:4px}
+.cmts li{background:var(--bg);border-radius:8px;padding:4px 8px;color:var(--ink2);word-break:break-word}
+.cmts li:last-child{animation:pop .45s ease-out both}
+.broken{font-size:12px;color:var(--mut);border:1px dashed #cbd5e1;border-radius:4px;padding:0 4px}
+.steal{margin-top:7px;border-radius:8px;background:var(--risk-l);padding:6px 8px;font-size:12px;color:var(--risk)}
+.steal .sr{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px;height:24px}
+.steal .mini{font-weight:700;font-size:11px}.steal .evil{color:#7c2d12}
+.steal .ch.sm{height:20px}
+.steal code{font-size:11.5px;word-break:break-all}
+.sline{line-height:1.45;margin-top:3px}
+
+/* ---- module 4 ---- */
+.db:has(#h4s4){grid-template-columns:1fr 30px 1fr;grid-template-rows:1fr}
+.xf p{margin:0 0 4px;font-size:12.5px;color:var(--ink2);line-height:1.4}
+.eq{font-size:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.eq code{background:var(--bg);border-radius:5px;padding:1px 6px}
+.salt{color:#7e22ce;background:#f3e8ff;border-radius:4px;padding:0 3px}
+#h4store td{font-size:12px}
+tr.dup td{background:#fef3c7}
+#h4same{min-height:1.2em;font-weight:600;color:#92400e}
+.list{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:6px}
+.list code{font-size:11.5px;background:var(--bg);border-radius:5px;padding:0 5px;color:var(--mut)}
+.list code.hit{background:var(--risk);color:#fff}
+.atk{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.crk{border:1.5px solid var(--line);border-radius:8px;padding:4px 7px;font-size:12.5px;transition:all .3s}
+.crk code{font-size:12px;color:var(--mut)}
+.crk.got{border-color:var(--risk-m);background:var(--risk-l)}.crk.got code{color:var(--risk);font-weight:700}
+.crk.safe{border-color:var(--safe-m);background:var(--safe-l)}.crk.safe code{color:var(--safe-d)}
+.out{margin-top:6px;border-radius:8px;padding:6px 9px;font-size:13px;font-weight:600}
+.out.bad{background:var(--risk-l);color:var(--risk)}.out.ok{background:var(--safe-l);color:var(--safe-d)}
+.tools{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px 16px 6px;align-content:start}
+.tools .lbl svg{color:var(--safe)}
+.hex{margin:4px 0;background:#fbfbf8;border:1px solid #e7e5dc;border-radius:8px;padding:6px 8px;min-height:44px;font-size:12px;word-break:break-all;line-height:1.5}
+.hex code{font-size:12px}
+.hex mark{background:#fde68a;color:#92400e;border-radius:2px}
+
+/* ---- module 5 ---- */
+.fields{display:grid;grid-template-columns:1fr;gap:5px;padding:10px 16px 4px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) 230px 16px;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:5px 9px;background:#fff;transition:border-color .2s,background .2s}
+.frow.ok{border-color:var(--safe-m);background:#fbfefd}.frow.no{border-color:var(--risk-m);background:#fffaf7}
+.fl2 b{font-size:13.5px;margin-right:8px}.fl2 small{font-size:12px;color:var(--mut)}
+.frow .seg{margin:0}
+.frow .seg button[aria-checked=true].req{background:var(--ink)}
+.frow .seg button[aria-checked=true].opt{background:var(--kw)}
+.frow .seg button[aria-checked=true].del{background:var(--risk)}
+.fmark{font-weight:800;font-size:14px;text-align:center}.frow.ok .fmark{color:var(--safe)}.frow.no .fmark{color:var(--risk)}
+.fieldwhy{margin:6px 16px 0;font-size:13.5px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:8px 12px;min-height:38px}
+.leak{flex:1;min-height:0;display:grid;grid-template-columns:1fr 92px 1fr;gap:10px;padding:10px 14px 6px;align-items:start}
+.rec{display:flex;flex-direction:column;gap:3px}
+.rf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:6px;align-items:center;font-size:12.5px;border-radius:7px;padding:2px 7px;background:var(--bg);transition:background .3s,color .3s}
+.rf span{color:var(--mut);font-size:12px}.rf span i{font-style:normal;color:var(--kw)}
+.rf code{font-size:12px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rf.ex{background:var(--risk-l)}.rf.ex code{color:var(--risk);font-weight:700}
+.rf.half{background:#f5f3ff}
+.rf em{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--risk);border-radius:999px;padding:0 7px;justify-self:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rf.gone{display:block;background:var(--safe-l);color:var(--safe-d);font-weight:600;margin-top:4px}
+.rf.gone small{display:block;font-weight:400;font-size:11.5px}
+.thief{display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center;text-align:center;padding:30px 0}
+.cab{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mut);font-weight:600}
+.cab.evil{color:var(--risk)}
+.thief .cv{height:100%;min-height:60px;width:100%}
+.harms{padding:0 14px 10px;min-height:60px;max-width:560px;margin:0 auto;width:100%}
+.hlist{display:flex;flex-wrap:wrap;gap:4px}
+.htag{font-size:12px;font-weight:600;color:var(--risk);background:var(--risk-l);border:1px solid var(--risk-m);border-radius:999px;padding:1px 9px;animation:pop .4s ease-out both}
+.hbars small{font-size:11px;color:var(--mut)}
+.hbar{display:grid;grid-template-columns:120px 1fr 28px;gap:8px;align-items:center;font-size:12.5px;margin-bottom:3px}
+.track{height:12px;background:var(--bg);border-radius:4px;overflow:hidden}
+.fill{display:block;height:100%;border-radius:4px;transition:width .9s ease-out}
+.fill.bad{background:var(--risk)}.fill.good{background:var(--safe)}.fill.mid{background:#d97706}
+.laws{padding:10px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;overflow:auto}
+.laws>.minor{grid-column:1/-1}
+.lq{border:1.5px solid var(--line);border-radius:12px;padding:8px 11px;background:#fff}
+.lq.ok{border-color:var(--safe-m)}.lq.no{border-color:var(--risk-m)}
+.lq>p:not(.lw){margin:0 0 6px;font-size:13.5px;display:flex;gap:7px}
+.qn{flex:none;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font:700 11px var(--mono);display:grid;place-items:center}
+.lw{font-size:12px;line-height:1.45;color:var(--ink2);margin:6px 0 0}
+.lq.ok .seg button[aria-checked=true]{background:var(--safe)}.lq.no .seg button[aria-checked=true]{background:var(--risk)}
+
+/* ---- module 6 ---- */
+.r6{flex:1;min-height:0;display:grid;grid-template-columns:1fr 250px;gap:14px;padding:12px 16px}
+.left6{display:flex;flex-direction:column;gap:10px;min-height:0}
+.cards6{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+.fb6{background:var(--bg);border-radius:10px;padding:8px 12px;font-size:12.5px;line-height:1.45;color:var(--ink2);min-height:60px}
+.fb6 i{color:var(--mut)}.okc{color:var(--safe-d)}.noc{color:var(--risk)}
+.vd{font-size:12px;font-weight:700;margin-left:auto;margin-right:8px}.c6.ok .vd{color:var(--safe-d)}.c6.no .vd{color:var(--risk)}
+.c6{border:1.5px solid var(--line);border-radius:12px;padding:7px 10px;background:#fff;display:flex;flex-direction:column}
+.c6.ok{border-color:var(--safe-m)}.c6.no{border-color:var(--risk-m)}
+.c6h{display:flex;align-items:center}
+.tk{font:700 10.5px var(--mono);color:var(--mut);background:var(--bg);border-radius:5px;padding:1px 6px}
+.c6 p{margin:4px 0 6px;font-size:12.5px;line-height:1.4;color:var(--ink2);flex:1}
+.c6b{display:flex;gap:6px}
+.c6b button{flex:1;white-space:nowrap;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:3px 4px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink2)}
+.c6b .ship[aria-pressed=true]{background:var(--safe);border-color:var(--safe);color:#fff}
+.c6b .fixb[aria-pressed=true]{background:var(--risk);border-color:var(--risk);color:#fff}
+.c6.no .c6b button[aria-pressed=true]{opacity:.75}
+.c6 .lw{font-size:12px}.c6 .lw i{color:var(--mut)}
+.launch{border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:10px 12px;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+.lh{display:flex;justify-content:space-between;align-items:baseline}.lh span{font-size:12px;color:var(--mut)}
+.lrows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;}
+.lrows li{display:grid;grid-template-columns:58px 1fr auto;gap:5px;font-size:12px;align-items:center;color:var(--ink2)}
+.lrows li b{font-size:11.5px;color:var(--mut)}.lrows li.ok b{color:var(--safe-d)}
+.rocket{position:absolute;right:12px;top:40px;width:14px;height:136px}
+.meter{width:100%;height:100%;background:var(--bg);border-radius:7px;display:flex;align-items:flex-end;overflow:hidden}
+.meter span{display:block;width:100%;background:linear-gradient(var(--safe),#14b8a6);border-radius:7px;transition:height 1s ease-out}
+.signed{border-top:1px dashed var(--line);padding-top:6px}
+.signed p{margin:0;font-size:13px}.signed small{color:var(--mut)}
+.take{margin:6px 0;padding-left:16px;font-size:12px;color:var(--ink2);line-height:1.4}
+.launch .fb input{flex:1}
+.fb{flex-wrap:wrap}
+
+@media (max-width:1100px){.m1cards,.m1bins,.fields,.laws,.cards6,.tools{grid-template-columns:1fr}.cards6{grid-template-columns:1fr 1fr}.r6,.leak,.harms{grid-template-columns:1fr}.db:has(#x3s5),.db:has(#h4s4){grid-template-columns:1fr}}
+@media print{
+  body{display:block;overflow:visible;background:#fff}nav,.foot,.col,.labhead,.left6,.skip,.go,.fb,.rocket{display:none!important}
+  main,.body,.lab,.r6{display:block;height:auto;padding:0;border:0}
+  .launch{border:0;max-width:640px}
+  .top{border:0}
+}
+
+.steps code,.hint code{overflow-wrap:anywhere;white-space:normal}
+#x3db td{word-break:break-all;font-size:12px}
+#x3wall .cmts li{padding:3px 8px}
+
+/* emoji tiles (match the Teaching Library cards) */
+.emo{line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.tile{position:relative;flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:17px;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--g) 46%,#fff),color-mix(in srgb,var(--g) 14%,#fff))}
+.tile .emo{filter:drop-shadow(0 1px 2px rgba(20,34,56,.18))}
+.tile.big{width:40px;height:40px;border-radius:11px;font-size:22px}
+.tdone{position:absolute;right:-4px;bottom:-4px;width:15px;height:15px;border-radius:50%;background:var(--safe);color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center;border:2px solid #fff}
+.brand{align-items:center}.brand b{font-size:17px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tk{font:600 11.5px system-ui,sans-serif;color:var(--ink2);background:none;padding:0}
+.lrows li{grid-template-columns:20px 1fr auto}.lrows .emo{font-size:14px}
+.c6h .vd{margin-left:0;margin-right:auto}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the lesson</a>
+<nav aria-label="Modules">
+  <div class="brand"><span class="tile big" style="--g:#0f766e" aria-hidden="true"><span class="emo">🔐</span></span><b>Ship It Safely</b></div>
+  <p class="story">You just joined <b>Northgate Labs</b>, a small startup about to launch <b>Commons</b>, a campus events app. Six reviews stand between it and launch day.</p>
+  <ol class="mods" id="mods"></ol>
+  <div class="navfoot">
+    <a href="https://jjirik77.github.io/#disc/d-cyber">← Teaching Library</a>
+    <button class="linkbtn" id="resetAll" type="button">Start over</button>
+    <p>Northgate Labs and Commons are fictional. Education Pathway National Center (EPNC) · CC BY-NC-SA 4.0</p></div>
+</nav>
+<main id="main" tabindex="-1"></main>
+<script>
+/* ===== Ship It Safely: shared framework ===== */
+const MODULES = [];
+const STORE = 'ship-it-safely-v1';
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ST = (() => { try { return JSON.parse(localStorage.getItem(STORE)) || null; } catch (e) { return null; } })() || { cur: 'm1', done: {}, data: {} };
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(ST)); } catch (e) {} };
+let LEAVE = [], KEY = null, CURMOD = null;
+
+const CHECK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4"><path d="M5 12l5 5 9-10"/></svg>';
+const ring = (p, done) => `<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="12.5" fill="${done ? '#0f766e' : 'none'}" stroke="#e2e8f0" stroke-width="3"/>${!done && p ? `<circle cx="15" cy="15" r="12.5" fill="none" stroke="#0f766e" stroke-width="3" stroke-dasharray="${78.5 * p} 78.5" transform="rotate(-90 15 15)" stroke-linecap="round"/>` : ''}</svg>`;
+const doneList = m => ST.done[m.id] || [];
+const progress = m => doneList(m).length / m.tasks.length;
+
+function drawNav() {
+  document.getElementById('mods').innerHTML = MODULES.map((m, i) => {
+    const p = progress(m), done = p >= 1, cur = m.id === ST.cur;
+    return `<li><a class="mod ${cur ? 'cur' : ''} ${done ? 'done' : ''}" href="#${m.id}" data-go="${m.id}" ${cur ? 'aria-current="page"' : ''}>
+      <span class="tile" style="--g:${m.g}" aria-hidden="true"><span class="emo">${m.emo}</span>${done ? '<span class="tdone">✓</span>' : ''}</span>
+      <span>${m.title}<small>${m.concept}</small></span>${done ? '<span class="vh"> (done)</span>' : ''}</a></li>`;
+  }).join('');
+}
+
+function paint() {
+  const m = CURMOD; if (!m) return;
+  const d = doneList(m); let nowSet = false;
+  document.querySelectorAll('#steps li').forEach(li => {
+    const ok = d.includes(li.dataset.k);
+    li.classList.toggle('done', ok);
+    li.querySelector('.ck').innerHTML = ok ? CHECK : '';
+    const now = !ok && !nowSet; li.classList.toggle('now', now); if (now) nowSet = true;
+  });
+  const all = d.length >= m.tasks.length;
+  const nx = document.getElementById('next'), last = MODULES.indexOf(m) === MODULES.length - 1;
+  if (last) { nx.style.visibility = 'hidden'; }
+  else { nx.className = 'btn ' + (all ? 'primary' : 'ghost'); nx.textContent = all ? 'Continue →' : 'Skip ahead →'; }
+  drawNav();
+}
+
+function mark(k) {
+  const m = CURMOD, d = ST.done[m.id] = ST.done[m.id] || [];
+  if (d.includes(k)) return;
+  d.push(k); save(); paint();
+}
+
+function show(id, focus) {
+  LEAVE.forEach(f => { try { f(); } catch (e) {} }); LEAVE = []; KEY = null;
+  const m = MODULES.find(x => x.id === id) || MODULES[0]; CURMOD = m; ST.cur = m.id; save();
+  const i = MODULES.indexOf(m);
+  const main = document.getElementById('main');
+  main.innerHTML = `
+  <header class="top">
+    <div class="ticket"><span class="tile big" style="--g:${m.g}" aria-hidden="true"><span class="emo">${m.emo}</span></span>
+      <div><h1>${m.heading}</h1><div class="from">${m.concept}</div></div></div>
+  </header>
+  <div class="body">
+    <div class="col">
+      <div class="memo"><div class="who"><span class="avatar" aria-hidden="true">${m.memo[0]}</span>${m.memo[1]}</div><p>${m.memo[2]}</p></div>
+      <div class="analogy"><b>The office analogy</b><p>${m.analogy}</p></div>
+      <div class="steps"><h2>Your tasks</h2><ol id="steps">${m.tasks.map(([k, h]) => `<li data-k="${k}"><span class="ck" aria-hidden="true"></span><span>${h}</span></li>`).join('')}</ol>
+        ${m.hint ? `<p class="hint">${m.hint}</p>` : ''}</div>
+    </div>
+    <section class="lab" aria-label="${esc(m.labLabel)}">${m.lab}</section>
+  </div>
+  <footer class="foot">
+    <button class="btn ghost" id="prev" ${i === 0 ? 'disabled style="visibility:hidden"' : ''}>← ${i > 0 ? MODULES[i - 1].title : ''}</button>
+    <div class="dots" aria-hidden="true">${MODULES.map((x, j) => `<span class="dot ${j <= i ? 'on' : ''}"></span>`).join('')}</div>
+    <button class="btn" id="next"></button>
+  </footer>`;
+  document.getElementById('prev').onclick = () => show(MODULES[i - 1].id, true);
+  document.getElementById('next').onclick = () => { if (i < MODULES.length - 1) show(MODULES[i + 1].id, true); };
+  main.querySelectorAll('[data-fill]').forEach(c => {
+    c.tabIndex = 0; c.title = 'Click to fill in'; c.setAttribute('role', 'button');
+    const f = () => { const o = JSON.parse(c.dataset.fill); let first = null;
+      for (const [id, v] of Object.entries(o)) { const el = document.getElementById(id); if (!el) continue; el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); first = first || el; }
+      if (first) first.focus(); };
+    c.onclick = f; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } };
+  });
+  m.init(API);
+  paint();
+  if (focus) { main.focus({ preventScroll: true }); }
+  if (location.hash !== '#' + m.id) history.replaceState(null, '', '#' + m.id);
+}
+
+const API = {
+  $: id => document.getElementById(id),
+  mark, has: k => doneList(CURMOD).includes(k),
+  onKey: f => { KEY = f; },
+  onLeave: f => LEAVE.push(f),
+  data: (k, v) => { if (v === undefined) return ST.data[k]; ST.data[k] = v; save(); },
+  allDone: () => MODULES.every(m => progress(m) >= 1),
+  modules: () => MODULES, progress,
+};
+
+/* Animated walkthrough player shared by the anatomy labs.
+   steps: [{cap, ...}], draw(i, fresh), durations via dur(step). */
+function Player(api, { steps, draw, dur, ids }) {
+  const $ = api.$; let cur = -1, playing = false, timer = null;
+  const P = { steps, get cur() { return cur; } };
+  const spd = () => +$(ids.spd).value;
+  function btns() {
+    const n = steps.length;
+    $(ids.back).disabled = cur <= 0; $(ids.next).disabled = cur >= n - 1; $(ids.end).disabled = cur >= n - 1;
+    $(ids.play).innerHTML = playing ? '❚❚ Pause' : (cur >= n - 1 ? '↻ Replay' : '▶ Play');
+    $(ids.play).setAttribute('aria-label', playing ? 'Pause' : 'Play');
+  }
+  function go(i, fresh) { cur = i; draw(i, fresh, spd()); btns(); }
+  function tick() { if (!playing) return; if (cur >= steps.length - 1) { playing = false; btns(); return; }
+    go(cur + 1, true); timer = setTimeout(tick, dur(steps[cur]) / spd()); }
+  P.play = () => { if (cur >= steps.length - 1) cur = -1; playing = true; clearTimeout(timer); tick(); };
+  P.pause = () => { playing = false; clearTimeout(timer); btns(); };
+  P.next = () => { P.pause(); if (cur < steps.length - 1) go(cur + 1, true); };
+  P.back = () => { P.pause(); if (cur > 0) go(cur - 1, false); };
+  P.end = () => { P.pause(); go(steps.length - 1, false); };
+  P.restart = () => { P.pause(); cur = -1; P.play(); };
+  P.stop = () => { playing = false; clearTimeout(timer); };
+  return P;
+}
+function wirePlayer(api, ids, getP) {
+  const $ = api.$;
+  $(ids.play).onclick = () => { const P = getP(); if (!P) return; P.playing ? P.pause() : ($(ids.play).textContent.includes('Pause') ? P.pause() : P.play()); };
+  $(ids.next).onclick = () => getP() && getP().next();
+  $(ids.back).onclick = () => getP() && getP().back();
+  $(ids.end).onclick = () => getP() && getP().end();
+  $(ids.restart).onclick = () => getP() && getP().restart();
+  api.onKey(e => { const P = getP(); if (!P) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); P.next(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); P.back(); }
+    else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); $(ids.play).click(); } });
+  api.onLeave(() => { const P = getP(); if (P) P.stop(); });
+}
+function controlsHTML(pfx, idleCap) {
+  return `<div class="ctrl">
+    <button class="ib" id="${pfx}R" aria-label="Restart" title="Restart" disabled><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+    <button class="ib" id="${pfx}B" aria-label="Previous step" title="Previous step (←)" disabled><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button class="ib play" id="${pfx}P" aria-label="Play" disabled>▶ Play</button>
+    <button class="ib" id="${pfx}N" aria-label="Next step" title="Next step (→)" disabled><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button class="ib" id="${pfx}E" aria-label="Skip to the result" title="Skip to the result" disabled><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l7 6-7 6M17 6v12"/></svg></button>
+    <select id="${pfx}S" aria-label="Speed"><option value="0.6">Slow</option><option value="1" selected>Normal</option><option value="1.8">Fast</option></select>
+    <div class="cap" id="${pfx}C" aria-live="polite"><span>${idleCap}</span></div>
+  </div>`;
+}
+const pids = p => ({ restart: p + 'R', back: p + 'B', play: p + 'P', next: p + 'N', end: p + 'E', spd: p + 'S', cap: p + 'C' });
+function packet(el, label, cls, ms) {
+  if (REDUCE || !el) return; el.textContent = label; el.className = 'pk ' + (cls || ''); void el.offsetWidth;
+  el.style.setProperty('--d', Math.round(ms) + 'ms'); el.classList.add('go');
+}
+function setCap(api, p, i, n, html) { api.$(p + 'C').innerHTML = i >= 0 ? `<span class="n">${i + 1}/${n}</span><span>${html}</span>` : `<span>${html}</span>`; }
+function enableCtl(api, p, on) { ['R', 'P'].forEach(x => api.$(p + x).disabled = !on); }
+
+/* Print a report. Some embedded previews block window.print(); if no print dialog opens,
+   offer the report as a download that prints itself. */
+function printReport(btn, el) {
+  let opened = false; const f = () => { opened = true; };
+  window.addEventListener('beforeprint', f, { once: true });
+  try { window.print(); } catch (e) {}
+  setTimeout(() => {
+    window.removeEventListener('beforeprint', f); if (opened) return;
+    const old = document.querySelector('.pblock'); if (old) old.remove();
+    const css = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
+    const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(document.title)}: report</title><style>${css}
+      html,body{height:auto}body{display:block;overflow:visible;background:#fff;padding:24px;max-width:780px;margin:0 auto}.go,.fb,label.fl,.pblock{display:none!important}</style></head>
+      <body>${el.outerHTML}<script>window.onload=()=>print()<\/script></body></html>`;
+    const url = URL.createObjectURL(new Blob([doc], { type: 'text/html' }));
+    btn.insertAdjacentHTML('afterend', `<p class="minor pblock">This window blocks printing. <a href="${url}" download="report.html">Download the report</a>, open it, and print or save it as a PDF from there.</p>`);
+    const a = document.querySelector('.pblock a');
+    a.onclick = async e => {
+      const cl = window.claude, dl = cl && cl.use ? await cl.use('downloads').catch(() => null) : null;
+      if (!dl) return;
+      e.preventDefault();
+      try { await dl.save({ filename: 'report.html', data: doc }); } catch (err) { if (err && err.code !== 'declined') a.textContent = 'Download unavailable here'; }
+    };
+  }, 500);
+}
+
+function boot() {
+  document.addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || !KEY) return; KEY(e); });
+  document.getElementById('mods').addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); show(a.dataset.go, true); });
+  document.getElementById('resetAll').onclick = () => { if (confirm('Start over? This clears your progress in this browser.')) { ST = { cur: 'm1', done: {}, data: {} }; save(); show('m1', true); } };
+  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== ST.cur && MODULES.some(m => m.id === id)) show(id, true); });
+  const h = location.hash.slice(1);
+  show(MODULES.some(m => m.id === h) ? h : ST.cur);
+}
+
+/* ===== Module 1: Welcome to the office (CIA triad) ===== */
+MODULES.push({
+  id: 'm1', emo: '🏢', g: '#0ea5e9', title: 'Welcome to the office', concept: 'Confidentiality, integrity, availability',
+  heading: 'Welcome to the office: what are we protecting?',
+  memo: ['MR', 'Maya R., security reviewer', '"Welcome to Northgate! Before you touch any code, learn the three things every security review checks. Sort last month\'s Commons incident reports for me."'],
+  analogy: 'Think of Commons as an office. <em>Confidentiality</em> is the locked door: only the right people see the files. <em>Integrity</em> is the tamper-proof seal: nobody changes a record without permission. <em>Availability</em> is opening hours: the office is open when members need it.',
+  tasks: [
+    ['sort', 'Sort all six incident reports into the right drawer: confidentiality, integrity or availability.'],
+    ['quiz', 'Answer Maya\'s follow-up question about security and privacy.'],
+  ],
+  hint: 'Select a report, then select a drawer. Or drag it.',
+  labLabel: 'Incident sorter',
+  lab: `<div class="labhead"><b>Sort the incident reports</b><span class="small" id="m1count">0 of 6 sorted</span></div>
+    <div class="m1">
+      <div class="m1cards" id="m1cards" role="list" aria-label="Incident reports"></div>
+      <div class="m1bins" id="m1bins"></div>
+      <div class="m1why" id="m1why" aria-live="polite"><span class="wait">Select a report to start.</span></div>
+      <div class="m1q" id="m1q" hidden></div>
+    </div>`,
+  init(API) {
+    const $ = API.$;
+    const BINS = [
+      { k: 'C', name: 'Confidentiality', sub: 'the locked door', icon: '<path d="M7 11V7a5 5 0 0 1 10 0v4"/><rect x="5" y="11" width="14" height="10" rx="2"/>' },
+      { k: 'I', name: 'Integrity', sub: 'the tamper-proof seal', icon: '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>' },
+      { k: 'A', name: 'Availability', sub: 'the opening hours', icon: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' },
+    ];
+    const CARDS = [
+      { id: 1, t: 'A bug let any student read other students\' private messages.', a: 'C', why: 'Private messages were seen by the wrong people. The locked door failed.' },
+      { id: 2, t: 'Someone changed a concert\'s location to a fake address.', a: 'I', why: 'The data was changed without permission, so people could no longer trust it.' },
+      { id: 3, t: 'Commons crashed when 2,000 students tried to buy tickets at once.', a: 'A', why: 'The app was not there when members needed it.' },
+      { id: 4, t: 'An organizer\'s password was posted in a public group chat.', a: 'C', why: 'A secret got out. Anyone could now get in and see what only the organizer should.' },
+      { id: 5, t: 'A student edited their own ticket to say "VIP".', a: 'I', why: 'A record was changed by someone who should not be able to change it.' },
+      { id: 6, t: 'A flood of fake traffic knocked Commons offline during finals week.', a: 'A', why: 'An attack (a denial of service) kept real members from using the app.' },
+    ];
+    const placed = API.data('m1placed') || {};
+    let sel = null, dragId = null;
+    function draw() {
+      $('m1cards').innerHTML = CARDS.filter(c => !placed[c.id]).map(c =>
+        `<button class="m1card ${sel === c.id ? 'sel' : ''}" data-id="${c.id}" draggable="true" role="listitem" aria-pressed="${sel === c.id}">${c.t}</button>`).join('') ||
+        '<p class="m1done">All six reports are sorted.</p>';
+      $('m1bins').innerHTML = BINS.map(b => `<button class="m1bin ${sel ? 'ready' : ''}" data-bin="${b.k}" aria-label="Drawer: ${b.name}">
+          <span class="bh"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${b.icon}</svg><span><b>${b.name}</b><small>${b.sub}</small></span></span>
+          <span class="bl">${CARDS.filter(c => placed[c.id] === b.k).map(c => `<span class="m1in" data-in="${c.id}">${esc(c.t)}</span>`).join('')}</span></button>`).join('');
+      const n = Object.keys(placed).length; $('m1count').textContent = `${n} of 6 sorted`;
+      if (n === 6) { API.mark('sort'); quiz(); }
+    }
+    function drop(id, bin) {
+      const c = CARDS.find(x => x.id === id); if (!c) return;
+      const B = BINS.find(b => b.k === bin);
+      if (c.a === bin) {
+        placed[id] = bin; API.data('m1placed', placed); sel = null; draw();
+        const el = document.querySelector(`[data-in="${id}"]`); if (el && !REDUCE) el.classList.add('pop');
+        $('m1why').innerHTML = `<span class="ok">✓ ${B.name}.</span> ${c.why}`;
+      } else {
+        const card = document.querySelector(`.m1card[data-id="${id}"]`); if (card && !REDUCE) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+        $('m1why').innerHTML = `<span class="no">Not ${B.name.toLowerCase()}.</span> Ask: was a secret exposed (confidentiality), was something changed (integrity), or was the app unavailable (availability)?`;
+      }
+    }
+    function quiz() {
+      const q = $('m1q'); if (!q.hidden) return; q.hidden = false;
+      const OPTS = [
+        ['The rules about what you put in the cabinet in the first place.', true, 'Right. Security protects the data you have. Privacy decides what you collect and how you use it. You will need both.'],
+        ['A stronger lock on the same cabinet.', false, 'That is still security. Privacy asks a different question: should this data be in the cabinet at all?'],
+        ['Something only lawyers need to worry about.', false, 'Developers build the forms and databases, so privacy decisions land on your desk.'],
+      ];
+      q.innerHTML = `<p class="qq"><b>Maya asks:</b> If security is the lock on the filing cabinet, what is privacy?</p>
+        <div class="opts">${OPTS.map((o, i) => `<button class="opt" data-o="${i}">${o[0]}</button>`).join('')}</div><p class="why" id="m1qw" aria-live="polite"></p>`;
+      q.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+        const o = OPTS[+b.dataset.o]; q.querySelectorAll('.opt').forEach(x => x.classList.remove('right', 'wrong'));
+        b.classList.add(o[1] ? 'right' : 'wrong'); $('m1qw').innerHTML = o[2]; if (o[1]) API.mark('quiz');
+      });
+      if (API.has('quiz')) { q.querySelector('[data-o="0"]').classList.add('right'); $('m1qw').innerHTML = OPTS[0][2]; }
+    }
+    $('m1cards').addEventListener('click', e => { const b = e.target.closest('.m1card'); if (!b) return; sel = sel === +b.dataset.id ? null : +b.dataset.id; draw();
+      if (sel) { $('m1why').innerHTML = 'Now select the drawer this report belongs in.'; const nb = document.querySelector(`.m1card[data-id="${sel}"]`); nb && nb.focus(); } });
+    $('m1bins').addEventListener('click', e => { const b = e.target.closest('.m1bin'); if (!b || !sel) return; drop(sel, b.dataset.bin); });
+    $('m1cards').addEventListener('dragstart', e => { const b = e.target.closest('.m1card'); if (b) { dragId = +b.dataset.id; e.dataTransfer.setData('text/plain', b.dataset.id); } });
+    $('m1bins').addEventListener('dragover', e => { if (e.target.closest('.m1bin')) { e.preventDefault(); e.target.closest('.m1bin').classList.add('over'); } });
+    $('m1bins').addEventListener('dragleave', e => { const b = e.target.closest('.m1bin'); b && b.classList.remove('over'); });
+    $('m1bins').addEventListener('drop', e => { const b = e.target.closest('.m1bin'); if (!b) return; e.preventDefault(); b.classList.remove('over'); drop(dragId, b.dataset.bin); });
+    draw();
+  }
+});
+
+
+MODULES.push({id:'m2',emo:'🛎️',g:'#2563eb',title:'The front desk',concept:'SQL injection',
+ heading:'The front desk: the login page trusts whatever people type',
+ memo:['MR','Maya R., security reviewer','"I got into the admin account without a password. Show me how it works inside the database, then fix it."'],
+ analogy:'The database is a records clerk who follows every request slip <em>exactly</em>. The app fills in a slip: "Find the member named ___ whose password is ___." Write an <em>instruction</em> in the blank, and the clerk obeys it.',
+ tasks:[['normal','Log in normally as <code data-fill=\'{"u":"alex","p":"sunrise42"}\'>alex</code> / <code data-fill=\'{"u":"alex","p":"sunrise42"}\'>sunrise42</code> and watch the trip through the database.'],
+  ['inject','Break in without a password: username <code data-fill=\'{"u":"\\u0027 OR 1=1 --","p":"x"}\'>&#39; OR 1=1 --</code>, any password. Watch step 3: your text turns into commands.'],
+  ['fix','Switch to <b>Safe query</b>. The slip keeps its blanks, and your text travels in a sealed envelope.'],
+  ['blocked','Try the same trick again and watch it fail.']],
+ hint:'More to try: <code data-fill=\'{"u":"admin\\u0027--","p":"x"}\'>admin&#39;--</code> or a lone <code data-fill=\'{"u":"\\u0027","p":"x"}\'>&#39;</code>',
+ labLabel:'Inside the login: an animated walkthrough',
+ lab:'\n      <div class="labhead"><b>Inside the login</b>\n        <div class="switch" role="group" aria-label="How the app builds the query">\n          <button class="v" id="mV" aria-pressed="true">Vulnerable query</button>\n          <button class="s" id="mS" aria-pressed="false">Safe query</button></div></div>\n      <div class="ctrl">\n        <button class="ib" id="bR" aria-label="Restart" title="Restart"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>\n        <button class="ib" id="bB" aria-label="Previous step" title="Previous step (←)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>\n        <button class="ib play" id="bP" aria-label="Play">▶ Play</button>\n        <button class="ib" id="bN" aria-label="Next step" title="Next step (→)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>\n        <button class="ib" id="bE" aria-label="Skip to the result" title="Skip to the result"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l7 6-7 6M17 6v12"/></svg></button>\n        <select id="spd" aria-label="Speed"><option value="0.6">Slow</option><option value="1" selected>Normal</option><option value="1.8">Fast</option></select>\n        <div class="cap" id="cap" aria-live="polite"><span>Type a username and password, then select <b>&nbsp;Log in&nbsp;</b> to follow the request into the database.</span></div>\n      </div>\n\n      <div class="stage">\n        <div class="box fm" id="sForm">\n          <div class="lbl"><span class="num">1</span>Browser</div>\n          <form id="login" autocomplete="off">\n            <div class="fr"><div><label for="u">Username</label><input id="u" spellcheck="false"></div>\n            <div><label for="p">Password</label><input id="p" type="text" spellcheck="false"></div></div>\n            <div class="fb"><button class="go" type="submit">Log in</button><div class="status" id="status" role="status">Not logged in.</div></div>\n          </form>\n        </div>\n        <div class="ch" id="c1"><span class="pk" id="k1">POST /login</span></div>\n        <div class="box" id="sApp">\n          <div class="lbl"><span class="num">2</span>App server <small>fills in the slip</small></div>\n          <div class="slip" id="slip"></div>\n          <div id="env"></div>\n        </div>\n\n        <div></div><div></div><div class="cv" id="c2"><span class="pk" id="k2">slip →</span></div>\n\n        <div class="db">\n          <span class="dbtag"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2.2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Database: the records clerk</span>\n          <div class="box parser" id="sParse">\n            <div class="lbl"><span class="num">3</span>Reads the slip <small>splits it into words, then works out what it means</small></div>\n            <div class="chips" id="chips"><span class="wait">Waiting for a slip.</span></div>\n            <div class="legend" id="legend" hidden><span><i style="background:var(--kw-l);border-color:#c7d2fe"></i>command</span><span><i style="background:#fefce8;border-color:#fde68a"></i>value</span><span><i class="lu"></i>came from what the user typed</span><span style="margin-left:auto">* plain-text passwords: see The filing cabinet</span></div>\n            <div class="meaning" id="meaning"></div>\n          </div>\n          <div></div><div></div><div></div>\n          <div class="box exec" id="sExec">\n            <div class="lbl"><span class="num">4</span>Checks each member <small>one row at a time</small></div>\n            <div class="check" id="check"><span class="wait">Nothing to check yet.</span></div>\n            <table><thead><tr><th>user</th><th>password*</th><th>role</th><th></th></tr></thead><tbody id="rows"></tbody></table>\n          </div>\n          <div class="ch" id="c3"><span class="pk" id="k3">rows</span></div>\n          <div class="box" id="sRes">\n            <div class="lbl"><span class="num">5</span>Result</div>\n            <div class="res" id="res"><span class="wait">No result yet.</span></div>\n          </div>\n        </div>\n      </div>\n    ',
+ init(API){
+/* ---------- data ---------- */
+const DB=[{user:'admin',password:'Gr8-Adm!n',role:'admin'},{user:'alex',password:'sunrise42',role:'student'},{user:'priya',password:'tulip-77',role:'student'},{user:'jordan',password:'n0tebook',role:'organizer'}];
+const COLS=['user','password','role'],KW=['select','from','where','and','or','not'];
+const $=id=>document.getElementById(id);
+let safe=false;
+
+/* ---------- a tiny SQL reader: tokens with positions, then an expression tree ---------- */
+function tokenize(s,ranges){const t=[];let i=0;const fromUser=(a,b)=>ranges.some(([x,y])=>a<y&&b>x);
+ const push=(type,v,a,b)=>t.push({type,v,a,b,user:fromUser(a,b)});
+ while(i<s.length){const c=s[i];
+  if(/\s/.test(c)){i++;continue}
+  if(s.startsWith('--',i)){push('cm',s.slice(i),i,s.length);break}
+  if(c==="'"){let j=i+1,v='';for(;;){if(j>=s.length){push('err',s.slice(i),i,s.length);return {t,err:'quote'}}if(s[j]==="'"){if(s[j+1]==="'"){v+="'";j+=2;continue}break}v+=s[j++]}push('str',v,i,j+1);t[t.length-1].raw=s.slice(i,j+1);i=j+1;continue}
+  if(/[0-9]/.test(c)){let j=i;while(j<s.length&&/[0-9]/.test(s[j]))j++;push('num',s.slice(i,j),i,j);i=j;continue}
+  if(/[A-Za-z_]/.test(c)){let j=i;while(j<s.length&&/\w/.test(s[j]))j++;const w=s.slice(i,j);push(KW.includes(w.toLowerCase())?'kw':'id',w,i,j);i=j;continue}
+  if(s.startsWith('<>',i)||s.startsWith('!=',i)){push('op',s.slice(i,i+2),i,i+2);i+=2;continue}
+  if('=*;(),?'.includes(c)){push(c==='?'?'param':'op',c,i,i+1);i++;continue}
+  push('err',c,i,i+1);return {t,err:'char'}}
+ return {t,err:null}}
+function parse(tk){let p=0;const pk=()=>tk[p],nx=()=>tk[p++],fail=()=>{throw new Error('parse')};
+ const val=()=>{const x=nx();if(!x)fail();
+  if(x.type==='str')return {n:'val',kind:'str',v:x.v,user:x.user};
+  if(x.type==='num')return {n:'val',kind:'num',v:x.v,user:x.user};
+  if(x.type==='id'&&COLS.includes(x.v.toLowerCase()))return {n:'col',v:x.v.toLowerCase()};
+  if(x.type==='op'&&x.v==='('){const e=or();const y=nx();if(!y||y.v!==')')fail();return e}
+  fail()};
+ const cmp=()=>{const a=val();const o=pk();if(o&&o.type==='op'&&['=','<>','!='].includes(o.v)){nx();return {n:'cmp',op:o.v==='='?'=':'<>',l:a,r:val()}}return {n:'truthy',e:a}};
+ const not=()=>{if(pk()&&pk().type==='kw'&&pk().v.toLowerCase()==='not'){nx();return {n:'not',e:not()}}return cmp()};
+ const and=()=>{let a=not();while(pk()&&pk().type==='kw'&&pk().v.toLowerCase()==='and'){nx();a={n:'and',a,b:not()}}return a};
+ const or=()=>{let a=and();while(pk()&&pk().type==='kw'&&pk().v.toLowerCase()==='or'){nx();a={n:'or',a,b:and()}}return a};
+ const e=or();if(p<tk.length)fail();return e}
+function ev(n,r){switch(n.n){case'val':return n.v;case'col':return r[n.v];case'cmp':{const x=String(ev(n.l,r)),y=String(ev(n.r,r));return n.op==='='?x===y:x!==y}
+ case'truthy':{const x=String(ev(n.e,r));return x!==''&&x!=='0'}case'not':return !ev(n.e,r);case'and':return ev(n.a,r)&&ev(n.b,r);case'or':return ev(n.a,r)||ev(n.b,r)}}
+function fv(n,r){if(n.n==='col')return r?`'${esc(r[n.v])}'`:n.v;if(n.n==='val'){const s=n.kind==='str'?`'${esc(n.v)}'`:esc(n.v);return n.user?`<span class="from">${s}</span>`:s}return fx(n,r)}
+function fx(n,r){if(n.n==='cmp'||n.n==='truthy'){const inner=n.n==='cmp'?`${fv(n.l,r)} ${n.op} ${fv(n.r,r)}`:fv(n.e,r);if(!r)return `<span class="cl">${inner}</span>`;const ok=ev(n,r);return `<span class="cl ${ok?'t':'f'}">${inner}<b>${ok?'TRUE':'FALSE'}</b></span>`}
+ if(n.n==='not')return `<span class="op2">NOT</span> ${fx(n.e,r)}`;return `${fx(n.a,r)} <span class="op2">${n.n.toUpperCase()}</span> ${fx(n.b,r)}`}
+const lit=n=>n.n==='val';
+function say(n){if(n.n==='cmp'){if(n.l.n==='col'&&lit(n.r))return `${n.l.v} ${n.op==='='?'is':'is not'} ${n.r.v===''?'blank':'“'+esc(n.r.v)+'”'}`;
+  if(lit(n.l)&&lit(n.r))return `${esc(n.l.v)} ${n.op==='='?'equals':'does not equal'} ${esc(n.r.v)} <b>(${ev(n,{})?'always true':'always false'})</b>`;return 'a comparison'}
+ if(n.n==='truthy')return lit(n.e)?`${esc(n.e.v)} <b>(${ev(n,{})?'always true':'always false'})</b>`:'a value';
+ if(n.n==='not')return 'NOT ('+say(n.e)+')';return say(n.a)+(n.n==='or'?', <b>OR</b> ':' <b>AND</b> ')+say(n.b)}
+
+/* ---------- build the walkthrough for one login attempt ---------- */
+function plan(u,pw){
+ const P={u,pw,safe,steps:[]};let tk,err=null,ast=null,cm=null;
+ if(!safe){const pre="SELECT * FROM members WHERE user = '",mid="' AND password = '",post="';";
+  const q=pre+u+mid+pw+post,a1=pre.length,a2=a1+u.length+mid.length;
+  const r=tokenize(q,[[a1,a1+u.length],[a2,a2+pw.length]]);tk=r.t;err=r.err;
+  if(!err){const w=tk.findIndex(x=>x.type==='kw'&&x.v.toLowerCase()==='where');cm=tk.find(x=>x.type==='cm')||null;
+   try{ast=parse(tk.slice(w+1).filter(x=>x.type!=='cm'&&x.v!==';'))}catch(e){err='parse'}}}
+ else{tk=tokenize("SELECT * FROM members WHERE user = ? AND password = ?;",[]).t;
+  ast={n:'and',a:{n:'cmp',op:'=',l:{n:'col',v:'user'},r:{n:'val',kind:'str',v:u,user:true}},b:{n:'cmp',op:'=',l:{n:'col',v:'password'},r:{n:'val',kind:'str',v:pw,user:true}}}}
+ Object.assign(P,{tk,err,ast,cm});
+ const hits=ast&&!err?DB.filter(r=>ev(ast,r)):null;P.hits=hits;
+ const attack=/['\-;]/.test(u+pw);
+ P.outcome=err?'err':hits.length?(hits[0].user===u&&hits[0].password===pw?'normal':'breach'):(safe&&attack?'blocked':'fail');
+ const S=(k,cap,extra)=>P.steps.push(Object.assign({k,cap},extra||{}));
+ S('send','Your browser sends the username and password to the Commons app server.');
+ S('build',safe?'The app uses a <b>fixed slip with two blanks (?)</b>. Your text goes into a separate sealed envelope and is never pasted into the slip.'
+   :'The app <b>pastes your text straight into the slip</b>. Coral marks everything that came from you.');
+ S('todb','The app hands the slip to the database, the records clerk.');
+ S('tokens',err==='quote'||err==='char'?'The clerk splits the slip into words and hits a quote that never closes. <b>It cannot read the slip.</b>'
+   :safe?'The clerk splits the slip into words. It holds only the fixed command and two ? blanks. <b>Your text is not read as part of the command.</b>'
+   :tk.some(x=>x.user&&(x.type==='kw'||x.type==='cm'||x.type==='op'))?'The clerk splits the slip into words. <b>Look at the coral pieces:</b> some of your text is now being read as commands.'
+   :'The clerk splits the slip into words. Your text stays inside the value boxes, where it belongs.');
+ if(!err){S('meaning',safe?`Now the envelope is opened. Your text is used only as a value to compare: find members where ${say(ast)}.`
+   :`The clerk works out what the slip means: find members where ${say(ast)}.${cm?' Everything after <b>--</b> is treated as a note and ignored, including the password check.':''}`);
+  DB.forEach((r,i)=>{const ok=ev(ast,r);S('row',`Row ${i+1}, <b>${esc(r.user)}</b>: the condition is ${ok?'<b>TRUE</b>, so this member is returned.':'<b>FALSE</b>, so the clerk skips it.'}`,{row:i})});}
+ else if(err==='parse')S('meaning','The words do not form a sentence the clerk understands. <b>Syntax error.</b>');
+ S('result',{normal:'One member matches, with the right password. Welcome back.',breach:`<b>${hits?hits.length:0} member${hits&&hits.length===1?'':'s'} returned.</b> The app logs you in as the first one: <b>${hits&&hits[0]?esc(hits[0].user):''}</b>. No password needed.`,
+   blocked:'No member is literally named that. <b>Attack blocked.</b> Same input, but this time it was only ever data.',fail:'No member matches. Login refused.',
+   err:'The database reports an error. Attackers use error messages like this to learn how a query is built, so real apps should hide them.'}[P.outcome]);
+ return P}
+
+/* ---------- draw one moment of the walkthrough ---------- */
+let P=null,cur=-1,timer=null,playing=false;
+const KI={send:0,build:1,todb:2,tokens:3,meaning:4,row:5,result:6};
+function blankSlip(){return safe?`<span class="k">SELECT</span> * <span class="k">FROM</span> members <span class="k">WHERE</span> user = <span class="q">?</span> <span class="k">AND</span> password = <span class="q">?</span>;`
+ :`<span class="k">SELECT</span> * <span class="k">FROM</span> members <span class="k">WHERE</span> user = '<span class="blank">___</span>' <span class="k">AND</span> password = '<span class="blank">___</span>';`}
+function anim(id,label,cls){if(REDUCE)return;const k=$(id);k.textContent=label;k.className='pk '+(cls||'');void k.offsetWidth;k.style.setProperty('--d',Math.round(900/spd())+'ms');k.classList.add('go')}
+const spd=()=>+$('spd').value;
+function draw(i,fresh){
+ cur=i;const st=i>=0?P.steps[i]:null,lv=st?KI[st.k]:-1,bad=P&&P.outcome!=='normal'&&P.outcome!=='blocked'&&P.outcome!=='fail';
+ ['sForm','sApp','sParse','sExec','sRes'].forEach(x=>$(x).classList.remove('on','bad'));
+ const on=(id,b)=>{$(id).classList.add('on');if(b)$(id).classList.add('bad')};
+ if(st){({send:'sForm',build:'sApp',todb:'sApp',tokens:'sParse',meaning:'sParse',row:'sExec',result:'sRes'})[st.k]&&on(({send:'sForm',build:'sApp',todb:'sApp',tokens:'sParse',meaning:'sParse',row:'sExec',result:'sRes'})[st.k],st.k==='result'&&bad)}
+ // caption
+ $('cap').innerHTML=st?`<span class="n">${i+1}/${P.steps.length}</span><span>${st.cap}</span>`:`<span>Type a username and password, then select <b>&nbsp;Log in&nbsp;</b> to follow the request into the database.</span>`;
+ // app slip
+ if(lv>=1){if(safe){$('slip').innerHTML=blankSlip();$('env').innerHTML=`<div class="env ${fresh&&st.k==='build'?'pop':''}">✉ <b>Sealed envelope (data only):</b> ?1 = <span>${esc(P.u)||'&nbsp;'}</span> ?2 = <span>${esc(P.pw)||'&nbsp;'}</span></div>`}
+  else{const a=fresh&&st.k==='build'?' pop':'';$('slip').innerHTML=`<span class="k">SELECT</span> * <span class="k">FROM</span> members <span class="k">WHERE</span> user = '<span class="u${/'|--/.test(P.u)?'':' plain'}${a}">${esc(P.u)||'&nbsp;'}</span>' <span class="k">AND</span> password = '<span class="u${/'|--/.test(P.pw)?'':' plain'}${a}">${esc(P.pw)||'&nbsp;'}</span>';`;$('env').innerHTML=''}}
+ else{$('slip').innerHTML=blankSlip();$('env').innerHTML=''}
+ // parser
+ if(lv>=3){const stag=fresh&&st.k==='tokens'&&!REDUCE;
+  $('chips').innerHTML=P.tk.filter(x=>x.v!==';').map((x,j)=>`<span class="chip ${x.type==='op'&&x.v==='*'?'id':x.type} ${x.user?'user':''}" style="${stag?`animation-delay:${Math.round(j*110/spd())}ms`:'animation:none'}" title="${x.user?'Came from what the user typed':''}">${esc(x.type==='str'?x.raw:x.v)}</span>`).join('');
+  $('legend').hidden=false}
+ else{$('chips').innerHTML='<span class="wait">Waiting for a slip.</span>';$('legend').hidden=true}
+ if(lv>=4){$('meaning').innerHTML=P.ast&&!P.err?`<span style="font-size:12px;color:var(--mut)">Means:</span> ${fx(P.ast,null)}${P.cm?` <span class="ign">${esc(P.cm.v)}</span><span class="igl">ignored</span>`:''}`:`<span class="chip err">syntax error</span>`;
+  if(fresh&&st.k==='meaning')$('meaning').classList.add('pop'),setTimeout(()=>$('meaning').classList.remove('pop'),500)}
+ else $('meaning').innerHTML='';
+ // executor
+ const rowAt=st&&st.k==='row'?st.row:(lv>=6&&P.ast&&!P.err?DB.length-1:-1);
+ $('rows').innerHTML=DB.map((r,j)=>{let c='',m='';if(rowAt>=j&&P.ast&&!P.err){const ok=ev(P.ast,r);c=ok?'yes'+(P.outcome==='normal'?' good':''):'no';m=ok?'✓ return':'skip'}
+  if(st&&st.k==='row'&&st.row===j)c+=' scan';return `<tr class="${c}"><td>${esc(r.user)}</td><td>${esc(r.password)}</td><td>${esc(r.role)}</td><td class="mk">${m}</td></tr>`}).join('');
+ if(st&&st.k==='row'){const r=DB[st.row];$('check').innerHTML=`<span class="rn">Row ${st.row+1}:</span>${fx(P.ast,r)}${P.cm?' <span class="ign">-- …</span>':''}`}
+ else if(lv>=6&&P.hits)$('check').innerHTML=`<span class="rn">Done:</span> ${P.hits.length} of ${DB.length} rows matched.`;
+ else $('check').innerHTML='<span class="wait">Nothing to check yet.</span>';
+ // result
+ if(lv>=6){const o=P.outcome,cls={normal:'ok',blocked:'ok',breach:'bad',err:'n',fail:'n'}[o],h0=P.hits&&P.hits[0]?P.hits[0]:{user:'',role:''};
+  $('res').innerHTML=`<span class="big">${P.hits?P.hits.length:'!'}</span><span>${P.hits?`row${P.hits.length===1?'':'s'} returned`:'error'}</span><div class="out ${cls}">${{normal:`Logged in as <b>${esc(h0.user)}</b>.`,breach:`Logged in as <b>${esc(h0.user)}</b> (${esc(h0.role)}) with no valid password.`,blocked:'Login refused. Attack blocked.',fail:'Login refused.',err:'Error shown to the user.'}[o]}</div>`;
+  $('status').className='status '+({normal:'ok',breach:'bad',blocked:'ok'}[o]||'');$('status').innerHTML={normal:`Welcome back, <b>${esc(h0.user)}</b>.`,breach:`Logged in as <b>${esc(h0.user)}</b> without the right password.`,blocked:'Wrong username or password.',fail:'Wrong username or password.',err:'Error: something went wrong.'}[o]}
+ else{$('res').innerHTML='<span class="wait">No result yet.</span>';$('status').className='status';$('status').textContent=st?'Logging in…':'Not logged in.'}
+ // packets
+ if(fresh&&st){if(st.k==='send')anim('k1','POST /login');if(st.k==='todb')anim('k2',safe?'slip + ✉':'slip',safe?'good':(P.outcome==='breach'?'bad':''));if(st.k==='result')anim('k3',P.hits?P.hits.length+' rows':'error',P.outcome==='breach'?'bad':'good')}
+ // tasks
+ if(st&&st.k==='result'){if(P.outcome==='normal')API.mark('normal');if(P.outcome==='breach')API.mark('inject');if(P.outcome==='blocked'&&API.has('fix'))API.mark('blocked')}
+ btns()}
+function btns(){const n=P?P.steps.length:0;$('bB').disabled=!P||cur<=0;$('bN').disabled=!P||cur>=n-1;$('bE').disabled=!P||cur>=n-1;$('bR').disabled=!P;
+ $('bP').disabled=!P;$('bP').innerHTML=playing?'❚❚ Pause':(P&&cur>=n-1?'↻ Replay':'▶ Play');$('bP').setAttribute('aria-label',playing?'Pause':'Play')}
+function dur(st){const b=st.k==='tokens'?600+P.tk.length*110:st.k==='row'?1300:st.k==='meaning'?2600:st.k==='build'?2200:st.k==='result'?2400:1600;return b/spd()}
+function tick(){if(!playing)return;if(cur>=P.steps.length-1){playing=false;btns();return}draw(cur+1,true);timer=setTimeout(tick,dur(P.steps[cur]))}
+function play(){if(!P)return;if(cur>=P.steps.length-1)cur=-1;playing=true;clearTimeout(timer);tick()}
+function pause(){playing=false;clearTimeout(timer);btns()}
+function start(){const u=$('u').value,pw=$('p').value;pause();P=plan(u,pw);cur=-1;play()}
+function reset(){pause();P=null;cur=-1;draw(-1)}
+
+function setMode(s){safe=s;$('mV').setAttribute('aria-pressed',!s);$('mS').setAttribute('aria-pressed',s);if(s)API.mark('fix');reset();
+ $('cap').innerHTML=s?'<span><b>Safe query is on.</b> Log in again and watch what changes at step 2 and step 3.</span>':'<span>Vulnerable query is on.</span>'}
+
+$('mV').onclick=()=>setMode(false);$('mS').onclick=()=>setMode(true);
+$('login').onsubmit=e=>{e.preventDefault();start()};
+$('bP').onclick=()=>playing?pause():play();
+$('bN').onclick=()=>{pause();if(P&&cur<P.steps.length-1)draw(cur+1,true)};
+$('bB').onclick=()=>{pause();if(P&&cur>0)draw(cur-1,false)};
+$('bE').onclick=()=>{pause();if(P)draw(P.steps.length-1,false)};
+$('bR').onclick=()=>{if(P){pause();cur=-1;play()}};
+API.onKey(e=>{if(!P)return;
+ if(e.key==='ArrowRight'){e.preventDefault();$('bN').click()}else if(e.key==='ArrowLeft'){e.preventDefault();$('bB').click()}else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('bP').click()}});
+draw(-1);API.onLeave(()=>{playing=false;clearTimeout(timer)});
+
+ }});
+
+/* ===== Module 3: The bulletin board (cross-site scripting) ===== */
+MODULES.push({
+  id: 'm3', emo: '📌', g: '#e11d48', title: 'The bulletin board', concept: 'Cross-site scripting (XSS)',
+  heading: 'The bulletin board: a comment ran code in someone else\'s browser',
+  memo: ['MR', 'Maya R., security reviewer', '"A test comment on an event page stole the login of the next person who opened it. Follow a comment from your keyboard to Priya\'s screen, then fix it."'],
+  analogy: 'Event comments are notes on the office <em>bulletin board</em>. Each visitor\'s browser is an assistant who reads the board out loud, and it follows anything written in <em>instruction format</em>. The fix: the front desk rewrites every note in plain print, so instructions become harmless words.',
+  tasks: [
+    ['normal', 'Post a normal comment, such as <code data-fill=\'{"cm":"See you at the game!"}\'>See you at the game!</code>, and follow it to Priya\'s screen.'],
+    ['attack', 'Post this instead: <code data-fill=\'{"cm":"<script>steal(document.cookie)<\/script>"}\'>&lt;script&gt;steal(document.cookie)&lt;/script&gt;</code>. Watch step 4.'],
+    ['fix', 'Switch to <b>Encoded output</b>: the server turns &lt; and &gt; into plain characters before building the page.'],
+    ['blocked', 'Post the same script again and watch it stay harmless.'],
+  ],
+  hint: 'More to try: <code data-fill=\'{"cm":"<b>Free pizza!</b>"}\'>&lt;b&gt;Free pizza!&lt;/b&gt;</code> or <code data-fill=\'{"cm":"<img src=x onerror=steal(document.cookie)>"}\'>&lt;img src=x onerror=…&gt;</code>. Real apps add a second safety net too: a Content Security Policy that blocks scripts the site did not approve.',
+  labLabel: 'Inside a comment: an animated walkthrough',
+  lab: `<div class="labhead"><b>Inside a comment</b>
+      <div class="switch" role="group" aria-label="How the server builds the page">
+        <button class="v" id="x3raw" aria-pressed="true">Raw output</button><button class="s" id="x3enc" aria-pressed="false">Encoded output</button></div></div>
+    ${controlsHTML('x3', 'Write a comment, then select <b>&nbsp;Post&nbsp;</b> to follow it to another student\'s screen.')}
+    <div class="stage">
+      <div class="box" id="x3s1"><div class="lbl"><span class="num">1</span>Your browser</div>
+        <form id="x3form" autocomplete="off"><label class="fl" for="cm">Comment on "Spring Concert"</label>
+          <div class="fb"><input id="cm" spellcheck="false" maxlength="120"><button class="go" type="submit">Post</button></div></form>
+        <div class="minor">Posting as <b>you</b>. Priya will open the page next.</div></div>
+      <div class="ch"><span class="pk" id="x3k1"></span></div>
+      <div class="box" id="x3s2"><div class="lbl"><span class="num">2</span>Server saves it <small>the comments table</small></div>
+        <table><thead><tr><th>#</th><th>author</th><th>comment, saved as typed</th></tr></thead><tbody id="x3db"></tbody></table></div>
+      <div></div><div></div><div class="cv"><span class="pk" id="x3k2"></span></div>
+      <div class="db">
+        <span class="dbtag"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>Priya's browser: the assistant reading the board</span>
+        <div class="box parser" id="x3s3"><div class="lbl"><span class="num">3</span>The page arrives <small>the HTML the server built for Priya</small></div>
+          <div class="slip html" id="x3src"></div></div>
+        <div></div><div></div><div></div>
+        <div class="box exec" id="x3s4"><div class="lbl"><span class="num">4</span>Reads the page <small>tags, text, code</small></div>
+          <div class="chips" id="x3chips"><span class="wait">Waiting for the page.</span></div>
+          <div class="legend" id="x3leg" hidden><span><i style="background:var(--kw-l);border-color:#c7d2fe"></i>tag</span><span><i style="background:#fff"></i>text</span><span><i style="background:#dc2626;border-color:#dc2626"></i>code that runs</span><span><i class="lu"></i>from your comment</span></div></div>
+        <div class="ch"><span class="pk" id="x3k3"></span></div>
+        <div class="box" id="x3s5"><div class="lbl"><span class="num">5</span>What Priya sees</div>
+          <div class="wall" id="x3wall"></div>
+          <div class="steal" id="x3steal" hidden></div></div>
+      </div>
+    </div>`,
+  init(API) {
+    const $ = API.$;
+    let enc = false, P = null, plan = null;
+    const OLD = [['jordan', 'Can\'t wait!']];
+    const encode = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    function parseHTML(s) {
+      const out = []; let i = 0;
+      while (i < s.length) {
+        const lt = s.indexOf('<', i);
+        if (lt < 0) { out.push({ t: 'text', v: s.slice(i) }); break; }
+        if (lt > i) out.push({ t: 'text', v: s.slice(i, lt) });
+        const m = /^<(\/?)([a-zA-Z][\w-]*)([^>]*)>/.exec(s.slice(lt));
+        if (!m) { out.push({ t: 'text', v: '<' }); i = lt + 1; continue; }
+        const attrs = []; const re = /([^\s=\/]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s>]+))?/g; let a;
+        while ((a = re.exec(m[3]))) attrs.push({ n: a[1].toLowerCase(), v: (a[2] || '').replace(/^["']|["']$/g, '') });
+        out.push({ t: 'tag', close: !!m[1], name: m[2].toLowerCase(), attrs, raw: m[0] });
+        i = lt + m[0].length;
+        if (!m[1] && m[2].toLowerCase() === 'script') {
+          const end = s.toLowerCase().indexOf('<\/script>', i);
+          const code = s.slice(i, end < 0 ? s.length : end); if (code) out.push({ t: 'code', v: code });
+          if (end < 0) break; out.push({ t: 'tag', close: true, name: 'script', attrs: [], raw: s.slice(end, end + 9) }); i = end + 9;
+        }
+      }
+      return out;
+    }
+    const danger = tk => tk.some(x => (x.t === 'tag' && !x.close && (x.name === 'script' || x.attrs.some(a => a.n.startsWith('on') || /^\s*javascript:/i.test(a.v)))));
+    const codeOf = tk => { const c = tk.find(x => x.t === 'code'); if (c) return c.v; for (const x of tk) if (x.t === 'tag') for (const a of x.attrs) if (a.n.startsWith('on')) return a.v; return ''; };
+    function make(text) {
+      const toks = enc ? [{ t: 'text', v: text }] : parseHTML(text);
+      const bad = !enc && danger(toks), tags = !enc && toks.some(x => x.t === 'tag');
+      const attempted = danger(parseHTML(text));
+      const outcome = bad ? 'attack' : enc ? (attempted ? 'blocked' : 'normal') : tags ? 'html' : 'normal';
+      const S = [];
+      S.push({ k: 'send', cap: 'You select Post. Your browser sends the comment to the Commons server.' });
+      S.push({ k: 'save', cap: 'The server saves the comment in the database <b>exactly as you typed it</b>. Saving it is not the problem. Showing it is.' });
+      S.push({ k: 'open', cap: 'Later, <b>Priya</b> opens the Spring Concert page. Her browser asks the server for the page, comments included.' });
+      S.push({ k: 'build', cap: enc ? 'The server <b>encodes</b> the comment before adding it to the page: &lt; becomes <code>&amp;lt;</code> and &gt; becomes <code>&amp;gt;</code>. These are characters to display, not tags.'
+        : 'The server <b>pastes the comment straight into the page\'s HTML</b>. Coral marks the part that came from you.' });
+      S.push({ k: 'parse', cap: enc ? 'Priya\'s browser reads the page. Inside your comment it finds <b>only text</b>. No new tags, no code.'
+        : bad ? 'Priya\'s browser reads the page. <b>Look at the coral pieces:</b> your comment became tags, and one of them holds <b>code</b>. The browser cannot tell it apart from code Commons wrote.'
+        : tags ? 'Priya\'s browser reads the page. Your comment became real HTML tags, so the browser follows them. Harmless this time, but it proves the page obeys whatever people post.'
+        : 'Priya\'s browser reads the page. Your comment is plain text inside the page\'s own tags.' });
+      S.push({ k: 'run', cap: bad ? 'The code runs in <b>Priya\'s</b> browser, with Priya\'s login. It sends her session cookie (her logged-in pass) to <b>evil.example</b>.'
+        : 'Nothing in the comment runs. The browser only displays it.' });
+      S.push({ k: 'result', cap: { attack: 'The attacker can now use Priya\'s cookie to act as Priya on Commons. <b>One comment attacked every visitor.</b>',
+        blocked: '<b>Attack blocked.</b> Priya sees the script as harmless text, exactly as it was typed.', html: 'Priya sees bold text. No harm done, but an attacker could post a script the same way.',
+        normal: 'Priya sees your comment, exactly as you wrote it.' }[outcome] });
+      return { text, toks, bad, tags, outcome, steps: S, code: codeOf(toks) };
+    }
+    function chips(pl) {
+      const base = [{ t: 'tag', raw: '<li class="comment">' }, { t: 'tag', raw: '<b>' }, { t: 'text', v: 'you' }, { t: 'tag', raw: '</b>' }, { t: 'text', v: ':' }];
+      const mine = pl.toks.map(x => ({ ...x, user: true }));
+      return [...base, ...mine, { t: 'tag', raw: '</li>' }];
+    }
+    function chipHTML(x, j, stag, spd) {
+      const st = stag ? `animation-delay:${Math.round(j * 120 / spd)}ms` : 'animation:none';
+      const isBad = x.t === 'tag' && !x.close && x.name && (x.name === 'script' || (x.attrs || []).some(a => a.n.startsWith('on')));
+      const cls = x.t === 'code' ? 'code' : x.t === 'tag' ? (isBad ? 'kw danger' : 'kw') : 'txt';
+      const label = x.t === 'tag' ? x.raw : x.v;
+      return `<span class="chip ${cls} ${x.user ? 'user' : ''}" style="${st}" title="${x.user ? 'Came from your comment' : ''}">${esc(label)}</span>`;
+    }
+    function wallHTML(pl, show) {
+      const row = (a, t) => `<li><b>${esc(a)}</b>: ${t}</li>`;
+      let mine = '';
+      if (show) {
+        if (enc) mine = esc(pl.text);
+        else { let open = []; for (const x of pl.toks) {
+          if (x.t === 'text') mine += esc(x.v);
+          else if (x.t === 'tag' && ['b', 'strong', 'i', 'em', 'u'].includes(x.name)) mine += x.close ? `</${x.name === 'strong' ? 'b' : x.name === 'em' ? 'i' : x.name}>` : `<${x.name === 'strong' ? 'b' : x.name === 'em' ? 'i' : x.name}>`;
+          else if (x.t === 'tag' && x.name === 'img' && !x.close) mine += '<span class="broken" title="broken image">🖼︎</span>';
+        } }
+      }
+      return `<ul class="cmts">${OLD.map(([a, t]) => row(a, esc(t))).join('')}${show ? row('you', mine || '<span class="minor">(nothing visible)</span>') : ''}</ul>`;
+    }
+    function draw(i, fresh, spd) {
+      const pl = plan, st = pl.steps[i], k = st.k, lv = ['send', 'save', 'open', 'build', 'parse', 'run', 'result'].indexOf(k);
+      setCap(API, 'x3', i, pl.steps.length, st.cap);
+      ['x3s1', 'x3s2', 'x3s3', 'x3s4', 'x3s5'].forEach(x => $(x).classList.remove('on', 'bad'));
+      const box = { send: 'x3s1', save: 'x3s2', open: 'x3s2', build: 'x3s3', parse: 'x3s4', run: 'x3s5', result: 'x3s5' }[k];
+      $(box).classList.add('on'); if ((k === 'run' || k === 'result' || k === 'parse') && pl.bad) $(box).classList.add('bad');
+      // db
+      $('x3db').innerHTML = OLD.map(([a, t], j) => `<tr><td>${j + 1}</td><td>${a}</td><td>${esc(t)}</td></tr>`).join('') +
+        (lv >= 1 ? `<tr class="${fresh && k === 'save' ? 'pop' : ''} newrow"><td>2</td><td>you</td><td><span class="u ${pl.tags ? '' : 'plain'}">${esc(pl.text)}</span></td></tr>` : '');
+      // page source
+      if (lv >= 3) {
+        const body = enc ? `<span class="u plain">${esc(encode(pl.text))}</span>` : `<span class="u ${pl.tags || danger(parseHTML(pl.text)) ? '' : 'plain'}">${esc(pl.text)}</span>`;
+        $('x3src').innerHTML = `<span class="k">&lt;li class="comment"&gt;&lt;b&gt;</span>you<span class="k">&lt;/b&gt;</span>: <span class="${fresh && k === 'build' ? 'pop' : ''}">${body}</span><span class="k">&lt;/li&gt;</span>`;
+      } else $('x3src').innerHTML = `<span class="k">&lt;li class="comment"&gt;&lt;b&gt;</span>you<span class="k">&lt;/b&gt;</span>: <span class="blank">___ your comment goes here ___</span><span class="k">&lt;/li&gt;</span>`;
+      // chips
+      if (lv >= 4) { const C = chips(pl); $('x3chips').innerHTML = C.map((x, j) => chipHTML(x, j, fresh && k === 'parse' && !REDUCE, spd)).join(''); $('x3leg').hidden = false; }
+      else { $('x3chips').innerHTML = '<span class="wait">Waiting for the page.</span>'; $('x3leg').hidden = true; }
+      // wall + steal
+      $('x3wall').innerHTML = wallHTML(pl, lv >= 5);
+      if (lv >= 5 && pl.bad) {
+        $('x3steal').hidden = false;
+        $('x3steal').innerHTML = `<div class="sr"><span class="mini">Priya's browser</span><span class="ch sm"><span class="pk bad" id="x3k4"></span></span><span class="mini evil">evil.example</span></div>
+          <div class="sline">evil.example got Priya's login: <code>session=7f3a9c…</code></div>`;
+        if (fresh && k === 'run') packet($('x3k4'), 'cookie', 'bad', 1100 / spd);
+      } else $('x3steal').hidden = true;
+      if (fresh) {
+        if (k === 'send') packet($('x3k1'), 'comment', '', 900 / spd);
+        if (k === 'open') packet($('x3k2'), 'page', enc ? 'good' : (pl.bad ? 'bad' : ''), 900 / spd);
+        if (k === 'run') packet($('x3k3'), pl.bad ? 'runs' : 'shown', pl.bad ? 'bad' : 'good', 900 / spd);
+      }
+      if (k === 'result') {
+        if (pl.outcome === 'normal' && !enc) API.mark('normal');
+        if (pl.outcome === 'attack') API.mark('attack');
+        if (pl.outcome === 'blocked' && API.has('fix')) API.mark('blocked');
+      }
+    }
+    function dur(st) { return { send: 1500, save: 2200, open: 1800, build: 2600, parse: 900 + 16 * 120, run: 2600, result: 2600 }[st.k]; }
+    const getP = () => P;
+    wirePlayer(API, pids('x3'), getP);
+    function reset(msg) { if (P) P.stop(); P = null; plan = null; enableCtl(API, 'x3', false);
+      ['x3B', 'x3N', 'x3E'].forEach(x => $(x).disabled = true); $('x3P').innerHTML = '▶ Play';
+      ['x3s1', 'x3s2', 'x3s3', 'x3s4', 'x3s5'].forEach(x => $(x).classList.remove('on', 'bad'));
+      $('x3db').innerHTML = OLD.map(([a, t], j) => `<tr><td>${j + 1}</td><td>${a}</td><td>${esc(t)}</td></tr>`).join('');
+      $('x3src').innerHTML = `<span class="k">&lt;li class="comment"&gt;&lt;b&gt;</span>you<span class="k">&lt;/b&gt;</span>: <span class="blank">___ your comment goes here ___</span><span class="k">&lt;/li&gt;</span>`;
+      $('x3chips').innerHTML = '<span class="wait">Waiting for the page.</span>'; $('x3leg').hidden = true;
+      $('x3wall').innerHTML = wallHTML(null, false); $('x3steal').hidden = true; setCap(API, 'x3', -1, 0, msg); }
+    function setMode(e) { enc = e; $('x3raw').setAttribute('aria-pressed', !e); $('x3enc').setAttribute('aria-pressed', e); if (e) API.mark('fix');
+      reset(e ? '<b>Encoded output is on.</b> Post the script again and watch steps 3 and 4.' : 'Raw output is on.'); }
+    $('x3raw').onclick = () => setMode(false); $('x3enc').onclick = () => setMode(true);
+    $('x3form').onsubmit = e => { e.preventDefault(); const t = $('cm').value.trim(); if (!t) { $('cm').focus(); return; }
+      if (P) P.stop(); plan = make(t); P = Player(API, { steps: plan.steps, draw, dur, ids: pids('x3') }); enableCtl(API, 'x3', true); P.play(); };
+    reset('Write a comment, then select <b>&nbsp;Post&nbsp;</b> to follow it to another student\'s screen.');
+  }
+});
+
+/* ===== Module 4: The filing cabinet (hashing and encryption) ===== */
+MODULES.push({
+  id: 'm4', emo: '🗄️', g: '#7c3aed', title: 'The filing cabinet', concept: 'Hashing and encryption',
+  heading: 'The filing cabinet: passwords are stored in plain text',
+  memo: ['MR', 'Maya R., security reviewer', '"If anyone ever steals our members table, they can read every password. Run a pretend breach three ways and show me which storage holds up."'],
+  analogy: 'A <em>hash</em> is a fingerprint: you can check that a password matches, but you cannot rebuild the password from it. A <em>salt</em> is a unique smudge on every card, so two people with the same password still leave different prints. <em>Encryption</em> is a lockbox: anyone with the key can open it again.',
+  tasks: [
+    ['plain', 'Choose <b>Plain text</b> and run the breach.'],
+    ['fast', 'Choose <b>Fast hash</b> and run it again. Look for two matching fingerprints.'],
+    ['slow', 'Choose <b>Slow, salted hash</b> and run it a third time.'],
+    ['tools', 'Open <b>Fingerprint vs. lockbox</b>: change one letter and compare fingerprints, then lock and unlock a message.'],
+  ],
+  hint: 'Hashing is for passwords: you only need to check them. Encryption is for data you must read again later, like private messages.',
+  labLabel: 'Password breach simulator and hashing playground',
+  lab: `<div class="labhead"><div class="tabs" role="tablist">
+        <button role="tab" id="h4tA" aria-selected="true" aria-controls="h4paneA">Password breach</button>
+        <button role="tab" id="h4tB" aria-selected="false" aria-controls="h4paneB">Fingerprint vs. lockbox</button></div></div>
+    <div id="h4paneA" role="tabpanel" class="tabpane">
+      ${controlsHTML('h4', 'Choose how Commons stores passwords (step 2), then select <b>&nbsp;Run the breach&nbsp;</b>.')}
+      <div class="stage">
+        <div class="box" id="h4s1"><div class="lbl"><span class="num">1</span>Members sign up</div>
+          <table><thead><tr><th>user</th><th>password they typed</th></tr></thead><tbody id="h4typed"></tbody></table></div>
+        <div class="ch"><span class="pk" id="h4k1"></span></div>
+        <div class="box" id="h4s2"><div class="lbl"><span class="num">2</span>The app prepares each password</div>
+          <div class="seg" role="radiogroup" aria-label="How to store passwords">
+            <button role="radio" data-m="plain" aria-checked="true">Plain text</button><button role="radio" data-m="fast" aria-checked="false">Fast hash</button><button role="radio" data-m="slow" aria-checked="false">Slow, salted hash</button></div>
+          <div class="xf" id="h4xf"></div>
+          <button class="go wide" id="h4run">Run the breach</button></div>
+        <div></div><div></div><div class="cv"><span class="pk" id="h4k2"></span></div>
+        <div class="db">
+          <span class="dbtag"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2.2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 12h16M10 7.5h4M10 16.5h4"/></svg>The filing cabinet, and the thief</span>
+          <div class="box exec" id="h4s3"><div class="lbl"><span class="num">3</span>What the cabinet stores</div>
+            <table><thead><tr><th>user</th><th>stored password</th></tr></thead><tbody id="h4store"></tbody></table>
+            <div class="minor" id="h4same"></div></div>
+          <div class="ch"><span class="pk" id="h4k3"></span></div>
+          <div class="box" id="h4s4"><div class="lbl"><span class="num">4</span>The attacker's copy</div>
+            <div id="h4atk"><span class="wait">No breach yet.</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div id="h4paneB" role="tabpanel" class="tabpane" hidden>
+      <div class="tools">
+        <div class="box"><div class="lbl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 11c0 3-1 6-3 8M8 6a6 6 0 0 1 10 4c0 2 0 4-1 6M5 9a8 8 0 0 0 0 6M12 11v1"/></svg>Fingerprint (hash) <small>one-way</small></div>
+          <label class="fl" for="fpA">Message A</label><input id="fpA" value="Meet at the library at 7">
+          <div class="hex" id="fpAh"></div>
+          <label class="fl" for="fpB">Message B (change one letter)</label><input id="fpB" value="Meet at the library at 7">
+          <div class="hex" id="fpBh"></div>
+          <p class="minor" id="fpDiff"></p></div>
+        <div class="box"><div class="lbl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Lockbox (encryption) <small>two-way</small></div>
+          <label class="fl" for="lbM">Private message</label><input id="lbM" value="My dorm is Hall B, room 214">
+          <div class="minor">Key: <code id="lbK"></code></div>
+          <div class="fb"><button class="go" id="lbLock">Lock it</button><button class="go alt" id="lbOpen" disabled>Unlock</button><button class="go alt" id="lbWrong" disabled>Try a wrong key</button></div>
+          <div class="hex" id="lbC"><span class="wait">Locked message appears here.</span></div>
+          <p class="minor" id="lbOut" aria-live="polite"></p></div>
+      </div>
+      <p class="minor center">Both run for real in your browser (SHA-256 and AES-GCM from the Web Crypto API). Nothing is sent anywhere.</p>
+    </div>`,
+  init(API) {
+    const $ = API.$, te = new TextEncoder(), C = crypto.subtle;
+    const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+    const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b)));
+    const sha = async s => hex(await C.digest('SHA-256', te.encode(s)));
+    const ITER = 600000;
+    async function pbkdf2(pw, salt) { const k = await C.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveBits']);
+      return hex(await C.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: ITER }, k, 256)); }
+    const MEM = [['admin', 'maple-Orbit-Lantern-58'], ['alex', 'sunrise42'], ['priya', 'password123'], ['jordan', 'password123']];
+    const LIST = ['123456', 'password', '123456789', 'qwerty', 'password123', 'iloveyou', 'letmein', 'welcome'];
+    let mode = 'plain', P = null, R = null, busy = false;
+    const short = h => h.slice(0, 10) + '…';
+    function prep() {
+      $('h4xf').innerHTML = { plain: '<p>Store the password <b>exactly as typed</b>.</p><div class="eq"><code>sunrise42</code> → <code>sunrise42</code></div>',
+        fast: '<p>Run it through <b>SHA-256</b>, a fast hash. Same password in, same fingerprint out, every time.</p><div class="eq"><code>sunrise42</code> → <code>' + (R && R.fastEx ? short(R.fastEx) : 'a1b2c3…') + '</code></div>',
+        slow: `<p>Add a random <b>salt</b>, then hash <b>${ITER.toLocaleString()} times</b> on purpose (PBKDF2, like bcrypt or Argon2).</p><div class="eq"><code>sunrise42</code> + <code class="salt">salt</code> → <code>slow hash</code></div>` }[mode];
+      document.querySelectorAll('#h4s2 [role=radio]').forEach(b => b.setAttribute('aria-checked', b.dataset.m === mode));
+    }
+    async function compute() {
+      const r = { mode, rows: [] };
+      if (mode === 'fast') {
+        for (const [u, p] of MEM) r.rows.push({ u, p, s: await sha(p) });
+        r.list = []; for (const w of LIST) r.list.push({ w, h: await sha(w) });
+      } else if (mode === 'slow') {
+        let ms = 0;
+        for (const [u, p] of MEM) { const salt = crypto.getRandomValues(new Uint8Array(16)); const t0 = performance.now(); const h = await pbkdf2(p, salt); ms += performance.now() - t0;
+          r.rows.push({ u, p, s: h, salt: hex(salt).slice(0, 8) }); }
+        r.msPer = Math.max(ms / MEM.length, 1);
+      } else for (const [u, p] of MEM) r.rows.push({ u, p, s: p });
+      { const N = 2000, t0 = performance.now(); for (let n = 0; n < N; n++) await sha('guess' + n); r.rate = N / (Math.max(performance.now() - t0, 20) / 1000); }
+      r.cracked = r.rows.filter(x => mode === 'plain' || LIST.includes(x.p)).map(x => x.u);
+      r.fastEx = await sha('sunrise42');
+      return r;
+    }
+    const fmtTime = s => s < 1 ? 'under a second' : s < 90 ? Math.round(s) + ' seconds' : s < 5400 ? Math.round(s / 60) + ' minutes' : s < 172800 ? Math.round(s / 3600) + ' hours' : s < 63072000 ? Math.round(s / 86400) + ' days' : Math.round(s / 31536000) + ' years';
+    function steps(r) {
+      const S = [];
+      S.push({ k: 'signup', cap: 'Four members sign up. For a split second, the app sees each password exactly as typed. Notice priya and jordan picked the same one.' });
+      S.push({ k: 'prep', cap: { plain: 'The app stores each password <b>as it is</b>. Nothing is done to it.', fast: 'The app runs each password through <b>SHA-256</b>, a fast fingerprint. It cannot be reversed, but the same password always gives the same fingerprint.',
+        slow: `The app gives each member a random <b>salt</b>, then hashes the password ${ITER.toLocaleString()} times. Your browser needed about <b>${Math.round(r.msPer)} ms</b> per member. That slowness is on purpose.` }[r.mode] });
+      S.push({ k: 'store', cap: { plain: 'The cabinet now holds four readable passwords.', fast: 'The cabinet holds fingerprints. <b>Look at priya and jordan:</b> identical fingerprints, so an attacker knows they share a password.',
+        slow: 'The cabinet holds salted fingerprints. priya and jordan share a password, but <b>their stored values look completely different</b>.' }[r.mode] });
+      S.push({ k: 'breach', cap: 'An attacker steals a copy of the members table. Assume this will happen someday, and plan for it.' });
+      S.push({ k: 'crack', cap: { plain: 'Nothing to crack. <b>Every password is readable</b>, and people reuse passwords on other sites.',
+        fast: `The attacker fingerprints a list of common passwords and looks for matches. Your own browser just made about <b>${Math.round(r.rate).toLocaleString()}</b> fast hashes per second, and a gaming graphics card is far faster than that.`,
+        slow: 'The attacker tries the same list, but the salts mean <b>every guess must be redone for every member</b>, and each guess is deliberately slow.' }[r.mode] });
+      const big = 1e9;
+      S.push({ k: 'result', cap: { plain: '<b>4 of 4 passwords exposed instantly.</b> Never store passwords as plain text.',
+        fast: `<b>2 of 4 cracked</b> (the common password). At your browser's speed, a list of a billion guesses takes about <b>${fmtTime(big / r.rate)}</b>. Fast hashes are not enough.`,
+        slow: `The two members with <b>password123 still fall</b>, because it is on every list. A strong, unique password is still your job. But a billion guesses now take about <b>${fmtTime(big * r.msPer / 1000)} per member</b> on this computer, instead of about ${fmtTime(big / r.rate)} with a fast hash.` }[r.mode] });
+      return S;
+    }
+    function draw(i, fresh, spd) {
+      const st = P.steps[i], k = st.k, lv = ['signup', 'prep', 'store', 'breach', 'crack', 'result'].indexOf(k), r = R;
+      setCap(API, 'h4', i, P.steps.length, st.cap);
+      ['h4s1', 'h4s2', 'h4s3', 'h4s4'].forEach(x => $(x).classList.remove('on', 'bad'));
+      $({ signup: 'h4s1', prep: 'h4s2', store: 'h4s3', breach: 'h4s4', crack: 'h4s4', result: 'h4s4' }[k]).classList.add('on');
+      if (lv >= 4 && r.mode !== 'slow') $('h4s4').classList.add('bad');
+      $('h4typed').innerHTML = MEM.map(([u, p]) => `<tr><td>${u}</td><td>${esc(p)}</td></tr>`).join('');
+      const dup = r.mode === 'fast' ? r.rows[2].s : null;
+      $('h4store').innerHTML = lv >= 2 ? r.rows.map((x, j) => `<tr class="${fresh && k === 'store' ? 'pop' : ''} ${dup && x.s === dup ? 'dup' : ''}" style="${fresh && k === 'store' && !REDUCE ? `animation-delay:${j * 160 / spd}ms` : ''}"><td>${x.u}</td><td class="mono">${r.mode === 'plain' ? esc(x.s) : (x.salt ? `<span class="salt">${x.salt}</span>$` : '') + short(x.s)}</td></tr>`).join('')
+        : '<tr><td colspan="2" class="wait">Empty until the app stores something.</td></tr>';
+      $('h4same').innerHTML = lv >= 2 && r.mode === 'fast' ? '⚠ Two identical fingerprints: same password.' : lv >= 2 && r.mode === 'slow' ? 'Same password for priya and jordan, different stored values.' : '';
+      if (lv >= 3) {
+        let h = '';
+        if (r.mode === 'plain') h = `<div class="atk">${r.rows.map(x => `<div class="crk ${lv >= 4 ? 'got' : ''}"><b>${x.u}</b> <code>${lv >= 4 ? esc(x.p) : '?'}</code></div>`).join('')}</div>`;
+        else {
+          h = `<div class="list"><span class="minor">Common-password list:</span>${LIST.map(w => `<code class="${lv >= 4 && r.rows.some(x => x.p === w) ? 'hit' : ''}">${w}</code>`).join('')}</div>`;
+          h += `<div class="atk">${r.rows.map(x => { const got = lv >= 4 && r.cracked.includes(x.u); return `<div class="crk ${got ? 'got' : lv >= 4 ? 'safe' : ''}"><b>${x.u}</b> <code>${got ? esc(x.p) : lv >= 4 ? 'not in list' : '?'}</code></div>`; }).join('')}</div>`;
+        }
+        if (lv >= 5) h += `<div class="out ${r.mode === 'slow' ? 'ok' : 'bad'}">${r.cracked.length} of 4 cracked${r.mode === 'slow' ? ', slowly, one member at a time' : r.mode === 'fast' ? ' in an instant' : ' (nothing to crack)'}</div>`;
+        $('h4atk').innerHTML = h;
+      } else $('h4atk').innerHTML = '<span class="wait">No breach yet.</span>';
+      if (fresh) { if (k === 'prep') packet($('h4k1'), 'passwords', '', 900 / spd); if (k === 'store') packet($('h4k2'), 'save', '', 900 / spd); if (k === 'breach') packet($('h4k3'), 'stolen copy', 'bad', 1100 / spd); }
+      if (k === 'result') API.mark(r.mode);
+    }
+    const dur = st => ({ signup: 2600, prep: 3200, store: 3000, breach: 2200, crack: 3400, result: 3600 })[st.k];
+    wirePlayer(API, pids('h4'), () => P);
+    function idle() { if (P) P.stop(); P = null; enableCtl(API, 'h4', false); ['h4B', 'h4N', 'h4E'].forEach(x => $(x).disabled = true); $('h4P').innerHTML = '▶ Play';
+      ['h4s1', 'h4s2', 'h4s3', 'h4s4'].forEach(x => $(x).classList.remove('on', 'bad'));
+      $('h4typed').innerHTML = MEM.map(([u, p]) => `<tr><td>${u}</td><td>${esc(p)}</td></tr>`).join('');
+      $('h4store').innerHTML = '<tr><td colspan="2" class="wait">Empty until the app stores something.</td></tr>'; $('h4same').innerHTML = ''; $('h4atk').innerHTML = '<span class="wait">No breach yet.</span>'; prep(); }
+    document.querySelectorAll('#h4s2 [role=radio]').forEach(b => b.onclick = () => { mode = b.dataset.m; idle(); setCap(API, 'h4', -1, 0, `<b>${b.textContent}</b> selected. Select <b>&nbsp;Run the breach&nbsp;</b>.`); });
+    $('h4run').onclick = async () => { if (busy) return; busy = true; $('h4run').disabled = true; $('h4run').textContent = mode === 'slow' ? 'Hashing slowly…' : 'Preparing…';
+      try { R = await compute(); prep(); P = Player(API, { steps: steps(R), draw, dur, ids: pids('h4') }); enableCtl(API, 'h4', true); P.play(); }
+      finally { busy = false; $('h4run').disabled = false; $('h4run').textContent = 'Run the breach'; } };
+    idle();
+    // ---- tab B ----
+    const tab = b => { const a = b === 'A'; $('h4tA').setAttribute('aria-selected', a); $('h4tB').setAttribute('aria-selected', !a); $('h4paneA').hidden = !a; $('h4paneB').hidden = a; if (!a && P) P.pause(); };
+    $('h4tA').onclick = () => tab('A'); $('h4tB').onclick = () => tab('B');
+    let fpChanged = false, opened = false;
+    async function fp() { const a = await sha($('fpA').value), b = await sha($('fpB').value); let d = 0;
+      $('fpAh').innerHTML = `<code>${a}</code>`;
+      $('fpBh').innerHTML = `<code>${[...b].map((c, i) => c !== a[i] ? (d++, `<mark>${c}</mark>`) : c).join('')}</code>`;
+      $('fpDiff').innerHTML = $('fpA').value === $('fpB').value ? 'Identical messages give identical fingerprints. Now change one letter in B.' : `<b>${d} of 64</b> characters changed after a tiny edit. And there is no way to turn either fingerprint back into the message.`;
+      if ($('fpA').value !== $('fpB').value) { fpChanged = true; chk(); } }
+    $('fpA').oninput = fp; $('fpB').oninput = fp; fp();
+    let key = null, wrong = null, box = null;
+    (async () => { key = await C.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']); wrong = await C.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+      $('lbK').textContent = hex(await C.exportKey('raw', key)).slice(0, 16) + '…'; })();
+    $('lbLock').onclick = async () => { const iv = crypto.getRandomValues(new Uint8Array(12)); const c = await C.encrypt({ name: 'AES-GCM', iv }, key, te.encode($('lbM').value)); box = { iv, c };
+      $('lbC').innerHTML = `<code>${b64(c)}</code>`; $('lbOut').textContent = 'Locked. Without the key, this is unreadable.'; $('lbOpen').disabled = false; $('lbWrong').disabled = false; };
+    $('lbOpen').onclick = async () => { const p = await C.decrypt({ name: 'AES-GCM', iv: box.iv }, key, box.c); $('lbOut').innerHTML = `✓ Unlocked: <b>${esc(new TextDecoder().decode(p))}</b>. Encryption is two-way.`; opened = true; chk(); };
+    $('lbWrong').onclick = async () => { try { await C.decrypt({ name: 'AES-GCM', iv: box.iv }, wrong, box.c); } catch (e) { $('lbOut').innerHTML = '✗ Wrong key: the box stays shut.'; } };
+    function chk() { if (fpChanged && opened) API.mark('tools'); }
+    API.onLeave(() => { if (P) P.stop(); });
+  }
+});
+
+/* ===== Module 5: The sign-up form (privacy by design, harms, laws) ===== */
+MODULES.push({
+  id: 'm5', emo: '📝', g: '#d97706', title: 'The sign-up form', concept: 'Privacy by design',
+  heading: 'The sign-up form: we ask for far more than we need',
+  memo: ['DK', 'Dev K., product manager', '"Marketing wants the sign-up form to collect everything, just in case. Maya says every field is a risk. Cut the form down, show me what a leak would expose, then tell me which laws we need to worry about."'],
+  analogy: 'The front desk should only write down what it needs to do the job. Every extra field is <em>one more file in the cabinet</em>, and one more thing a thief can take. Data you never collect can never leak.',
+  tasks: [
+    ['trim', 'Decide on every field in the sign-up form: <b>required</b>, <b>optional</b> or <b>remove</b>.'],
+    ['leak', 'Run the <b>leak test</b> and compare what a breach exposes: the old form vs. yours.'],
+    ['laws', 'Answer <b>Which law?</b> for all four situations.'],
+  ],
+  hint: 'Rule of thumb: collect only what the feature needs today, say why you need it, and keep it only as long as you need it.',
+  labLabel: 'Privacy by design workshop',
+  lab: `<div class="labhead"><div class="tabs" role="tablist">
+        <button role="tab" id="p5tA" aria-selected="true">1 · Sign-up form</button>
+        <button role="tab" id="p5tB" aria-selected="false">2 · Leak test</button>
+        <button role="tab" id="p5tC" aria-selected="false">3 · Which law?</button></div>
+      <span class="small" id="p5score"></span></div>
+    <div class="tabpane" id="p5paneA"><div class="fields" id="p5fields"></div>
+      <div class="fieldwhy" id="p5why" aria-live="polite"><span class="wait">Pick an option for each field. Ask: does Commons need this to work?</span></div></div>
+    <div class="tabpane" id="p5paneB" hidden>
+      ${controlsHTML('p5', 'Select <b>&nbsp;Play&nbsp;</b> to see what one stolen member record reveals.')}
+      <div class="leak">
+        <div class="box" id="p5boxL"><div class="lbl"><span class="num">A</span>Old form <small>everything required</small></div><div class="rec" id="p5recL"></div></div>
+        <div class="thief"><div class="cab" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 12h16M10 7.5h4M10 16.5h4"/></svg><small>Commons database</small></div>
+          <div class="cv"><span class="pk" id="p5k"></span></div>
+          <div class="cab evil" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#c2410c" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><small>attacker</small></div></div>
+        <div class="box" id="p5boxR"><div class="lbl"><span class="num">B</span>Your form <small>after your edits</small></div><div class="rec" id="p5recR"></div></div>
+      </div>
+      <div class="harms" id="p5harms"></div>
+    </div>
+    <div class="tabpane" id="p5paneC" hidden><div class="laws" id="p5laws"></div></div>`,
+  init(API) {
+    const $ = API.$;
+    const F = [
+      { k: 'name', l: 'Full name', why: 'Organizers see who is coming.', ok: ['req'], sens: 1, harm: '', fb: { req: 'Yes. Commons cannot work without a name for each member.', opt: 'Organizers need a name on the guest list, so keep it required.', del: 'Organizers need a name on the guest list, so keep it.' } },
+      { k: 'email', l: 'Campus email', why: 'Log in and confirm the person is a student.', ok: ['req'], sens: 1, harm: 'phishing', fb: { req: 'Yes. The campus email proves the person is a student.', opt: 'Without it, anyone could sign up. Keep it required.', del: 'Without it, anyone could sign up. Keep it required.' } },
+      { k: 'pw', l: 'Password', why: 'Protect the account.', ok: ['req'], sens: 0, harm: '', fb: { req: 'Yes, stored as a slow, salted hash.', opt: 'Every account needs one. Keep it required.', del: 'Every account needs one. Keep it required.' } },
+      { k: 'phone', l: 'Mobile number', why: 'Text reminders before events.', ok: ['opt'], sens: 2, harm: 'spam, SIM-swap scams', fb: { opt: 'Yes. Only members who want text reminders need to share it.', req: 'Reminders also work by email. Make it optional, for the members who want texts.', del: 'Fair, but some members want texts. Optional is the better call.' } },
+      { k: 'dob', l: 'Date of birth', why: 'Some events are 18+.', ok: ['del'], sens: 3, harm: 'identity theft', fb: { del: 'Yes. Ask "Are you 18 or older?" instead. A full birth date plus a name helps thieves open accounts.', req: 'You only need to know if someone is 18+. Remove it and ask a yes/no question.', opt: 'Better, but you only need a yes/no age check. Remove the birth date.' } },
+      { k: 'gender', l: 'Gender', why: '"Might be useful for stats."', ok: ['opt', 'del'], sens: 2, harm: 'outing, bias', fb: { opt: 'Good: optional, with "prefer not to say".', del: 'Good. "Might be useful" is not a purpose.', req: 'No feature needs it. Make it optional or remove it.' } },
+      { k: 'addr', l: 'Home address', why: '"Marketing wants it."', ok: ['del'], sens: 3, harm: 'stalking, burglary', fb: { del: 'Yes. Events happen on campus, so no feature needs it.', req: 'No feature needs a home address. Remove it.', opt: 'Even optional, it ends up in the cabinet. No feature needs it. Remove it.' } },
+      { k: 'loc', l: 'Location, always on', why: 'Show nearby events.', ok: ['del'], sens: 3, harm: 'stalking, routine exposed', fb: { del: 'Yes. Ask for location only while the map is open, if at all.', req: 'Always-on location tracks students all day. Remove it, and ask only while the map is open.', opt: 'Optional still tracks everyone who taps yes, all day. Remove it.' } },
+      { k: 'ssn', l: 'Social Security number', why: '"In case we need it."', ok: ['del'], sens: 4, harm: 'identity theft, fraud', fb: { del: 'Yes! An events app never needs an SSN.', req: 'An events app never needs an SSN. Remove it.', opt: 'An events app never needs an SSN, even optionally. Remove it.' } },
+    ];
+    const LBL = { req: 'Required', opt: 'Optional', del: 'Remove' };
+    const pick = API.data('p5pick') || {};
+    const good = () => F.filter(f => f.ok.includes(pick[f.k])).length;
+    function drawFields() {
+      $('p5fields').innerHTML = F.map(f => `<div class="frow ${pick[f.k] ? (f.ok.includes(pick[f.k]) ? 'ok' : 'no') : ''}" data-k="${f.k}">
+        <span class="fl2"><b>${f.l}</b><small>Why we ask: ${f.why}</small></span>
+        <span class="seg sm" role="radiogroup" aria-label="${f.l}">${['req', 'opt', 'del'].map(o => `<button role="radio" data-o="${o}" class="${o}" aria-checked="${pick[f.k] === o}">${LBL[o]}</button>`).join('')}</span>
+        <span class="fmark" aria-hidden="true">${pick[f.k] ? (f.ok.includes(pick[f.k]) ? '✓' : '!') : ''}</span></div>`).join('');
+      const n = Object.keys(pick).length;
+      $('p5score').textContent = `${n} of ${F.length} fields decided · ${good()} best choices`;
+      if (n === F.length && good() === F.length) API.mark('trim');
+    }
+    $('p5fields').addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (!b) return; const k = b.closest('.frow').dataset.k, o = b.dataset.o, f = F.find(x => x.k === k);
+      pick[k] = o; API.data('p5pick', pick); drawFields();
+      $('p5why').innerHTML = `<span class="${f.ok.includes(o) ? 'ok' : 'no'}">${f.l}: ${LBL[o]}.</span> ${f.fb[o]}`;
+      const nb = document.querySelector(`.frow[data-k="${k}"] [data-o="${o}"]`); nb && nb.focus(); });
+    drawFields();
+    // ---- leak test ----
+    const VAL = { name: 'Priya Shah', email: 'pshah@college.edu', pw: '<span class="salt">9f1c</span>$a7e0…', phone: '(555) 014-2290', dob: '2006-03-14', gender: 'Female', addr: '418 Elm St, Apt 2', loc: '7:52am Hall B → 8:05am Library →…', ssn: '•••-••-6721' };
+    const kept = side => F.filter(f => side === 'L' || pick[f.k] !== 'del').map(f => ({ ...f, optional: side === 'R' && pick[f.k] === 'opt' }));
+    const SKIP = side => side === 'R' ? [] : [];
+    function rec(side, lv, fresh, spd) {
+      const list = kept(side);
+      return list.map((f, j) => { const ex = lv >= 3 && f.sens >= 2 && !f.optional; const half = lv >= 3 && f.optional;
+        return `<div class="rf ${ex ? 'ex' : ''} ${half ? 'half' : ''} ${fresh && lv === 1 ? 'pop' : ''}" style="${fresh && lv === 1 && !REDUCE ? `animation-delay:${j * 90 / spd}ms` : ''}"><span>${f.l}${f.optional ? ' <i>(optional)</i>' : ''}</span>${ex && lv >= 4 ? `<em title="${f.harm}">${f.harm}</em>` : `<code>${VAL[f.k]}</code>`}</div>`; }).join('')
+        + (side === 'R' ? `<div class="rf gone">${F.filter(f => pick[f.k] === 'del').map(f => f.l).join(', ') || 'Nothing removed yet'}<small>${F.some(f => pick[f.k] === 'del') ? 'never collected, so nothing to steal' : 'Go back to tab 1 and trim the form.'}</small></div>` : '');
+    }
+    const score = side => kept(side).filter(f => !f.optional).reduce((a, f) => a + f.sens, 0);
+    const STEPS = [
+      { k: 'signup', cap: 'Priya signs up twice: once on the old form (A) and once on your trimmed form (B).' },
+      { k: 'store', cap: 'Each form saves one member record in the Commons database.' },
+      { k: 'breach', cap: 'Someone steals a copy of the database. Plan for this day; it happens to careful companies too.' },
+      { k: 'expose', cap: 'Coral fields are sensitive data now in the attacker\'s hands. Optional fields only leak for members who chose to share them.' },
+      { k: 'harm', cap: 'Each coral field now shows the <b>harm</b> it enables, to real people, not just to the company.' },
+      { k: 'result', cap: '' },
+    ];
+    let P = null;
+    function draw(i, fresh, spd) {
+      const st = STEPS[i], k = st.k, lv = i;
+      const sL = score('L'), sR = score('R');
+      const cap = k === 'result' ? (sR < sL ? `Your form cut the <b>risk score from ${sL} to ${sR}</b>. The data you removed can never leak, never needs protecting and never needs a breach notice.` : 'Your form still exposes as much as the old one. Go back to tab 1 and trim it.') : st.cap;
+      setCap(API, 'p5', i, STEPS.length, cap);
+      $('p5recL').innerHTML = lv >= 1 ? rec('L', lv, fresh, spd) : '<span class="wait">Empty</span>';
+      $('p5recR').innerHTML = lv >= 1 ? rec('R', lv, fresh, spd) : '<span class="wait">Empty</span>';
+      $('p5boxL').classList.toggle('on', lv >= 3); $('p5boxL').classList.toggle('bad', lv >= 3); $('p5boxR').classList.toggle('on', lv >= 3);
+      if (fresh && k === 'breach') packet($('p5k'), 'copy of records', 'bad', 1100 / spd);
+      const bar = (lab, s, cls) => `<div class="hbar"><span>${lab}</span><span class="track"><span class="fill ${cls}" style="width:${lv >= 5 ? Math.round(100 * s / sL) : 0}%"></span></span><b>${lv >= 5 ? s : '–'}</b></div>`;
+      $('p5harms').innerHTML = lv >= 4 ? `<div class="hbars">${bar('Old form risk', sL, 'bad')}${bar('Your form risk', sR, sR < sL / 2 ? 'good' : 'mid')}<small>Risk score: a rough sum of how sensitive each required field is (0 to 4).</small></div>` : '';
+      if (k === 'result' && sR < sL && API.has('trim')) API.mark('leak');
+    }
+    const dur = st => ({ signup: 2200, store: 2400, breach: 2200, expose: 3200, harm: 3600, result: 3800 })[st.k];
+    wirePlayer(API, pids('p5'), () => P);
+    function resetLeak() { if (P) P.stop(); P = Player(API, { steps: STEPS, draw, dur, ids: pids('p5') }); enableCtl(API, 'p5', true);
+      $('p5B').disabled = true; $('p5N').disabled = false; $('p5E').disabled = false; $('p5P').innerHTML = '▶ Play';
+      $('p5recL').innerHTML = '<span class="wait">Empty</span>'; $('p5recR').innerHTML = '<span class="wait">Empty</span>'; $('p5harms').innerHTML = '';
+      setCap(API, 'p5', -1, 0, API.has('trim') ? 'Select <b>&nbsp;Play&nbsp;</b> to see what one stolen member record reveals.' : 'Tip: trim the form in tab 1 first, so there is something to compare. Then select <b>&nbsp;Play</b>.'); }
+    // ---- laws ----
+    const LAWS = ['COPPA', 'FERPA', 'CCPA', 'GDPR', 'HIPAA'];
+    const LQ = [
+      { s: 'A middle school club wants its 11- and 12-year-old members to join Commons.', a: 'COPPA',
+        w: '<b>COPPA</b> covers online services that collect data from children under 13: they need verifiable parental consent first. The FTC\'s updated rule (compliance date April 22, 2026) also requires separate consent before sharing kids\' data for targeted ads.' },
+      { s: 'A college wants Commons to pull students\' class schedules and grades from the registrar.', a: 'FERPA',
+        w: '<b>FERPA</b> protects student education records at schools that receive federal funding. The college can only share them under FERPA\'s rules, and Commons must protect them under its contract with the college.' },
+      { s: 'Commons grows to 150,000 California users and shares their data with an ad network.', a: 'CCPA',
+        w: 'The <b>CCPA</b> (as amended by the CPRA) applies to businesses that, among other tests, buy, sell or share data on 100,000+ California residents. Users get rights to know, delete, correct and opt out of the sale or sharing of their data. About two dozen other states now have similar laws.' },
+      { s: 'A partner university in Spain launches Commons for its students.', a: 'GDPR',
+        w: 'The EU\'s <b>GDPR</b> applies when you offer services to people in the EU. It requires a lawful basis for each use of data, data minimization, and breach reports to regulators within 72 hours.' },
+    ];
+    const lp = API.data('p5laws') || {};
+    function drawLaws() {
+      $('p5laws').innerHTML = LQ.map((q, i) => { const p = lp[i], ok = p === q.a;
+        return `<div class="lq ${p ? (ok ? 'ok' : 'no') : ''}"><p><span class="qn">${i + 1}</span>${q.s}</p>
+          <div class="seg sm" role="radiogroup" aria-label="Law for situation ${i + 1}">${LAWS.map(l => `<button role="radio" data-q="${i}" data-l="${l}" aria-checked="${p === l}">${l}</button>`).join('')}</div>
+          ${p ? `<p class="lw">${ok ? '✓ ' + q.w : `Not ${p}. ${p === 'HIPAA' ? 'HIPAA covers health care providers, health plans and their partners, not most apps.' : 'Look at who the data belongs to and where they are.'} Try again.`}</p>` : ''}</div>`; }).join('') +
+        '<p class="minor">Not legal advice. Laws change; check the current rules before launch. A data breach also triggers notice duties: every U.S. state has a breach notification law.</p>';
+      if (LQ.every((q, i) => lp[i] === q.a)) API.mark('laws');
+    }
+    $('p5laws').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; lp[b.dataset.q] = b.dataset.l; API.data('p5laws', lp); drawLaws();
+      const nb = document.querySelector(`[data-q="${b.dataset.q}"][data-l="${b.dataset.l}"]`); nb && nb.focus(); });
+    drawLaws();
+    // ---- tabs ----
+    const tabs = { A: 'p5tA', B: 'p5tB', C: 'p5tC' };
+    function tab(t) { for (const [k, id] of Object.entries(tabs)) { $(id).setAttribute('aria-selected', k === t); $('p5pane' + k).hidden = k !== t; }
+      if (t === 'B') resetLeak(); else if (P) P.pause(); }
+    Object.entries(tabs).forEach(([k, id]) => $(id).onclick = () => tab(k));
+    API.onLeave(() => { if (P) P.stop(); });
+    tab(API.has('trim') && !API.has('leak') ? 'B' : API.has('leak') && !API.has('laws') ? 'C' : 'A');
+  }
+});
+
+/* ===== Module 6: Launch review ===== */
+MODULES.push({
+  id: 'm6', emo: '🚀', g: '#0f766e', title: 'Launch review', concept: 'Putting it together',
+  heading: 'Launch review: ship it, or fix it first?',
+  memo: ['MR', 'Maya R., security reviewer', '"Last step before launch. Six findings from the final review. For each one, decide: is it safe to ship, or does it need a fix? Then sign the launch report."'],
+  analogy: 'Before the office opens to the public, the manager walks the floor one last time: <em>doors locked, seals in place, the cabinet holds only what it needs, and the clerk only follows real instructions</em>.',
+  tasks: [
+    ['decide', 'Make the right call on all six review findings.'],
+    ['sign', 'Sign the launch report. Print it or save it as a PDF if your instructor asks.'],
+  ],
+  hint: 'Stuck? Each finding links back to an earlier module in the left menu.',
+  labLabel: 'Launch review board',
+  lab: `<div class="labhead"><b>Final review board</b><span class="small" id="r6count"></span></div>
+    <div class="r6">
+      <div class="left6"><div class="cards6" id="r6cards"></div><div class="fb6" id="r6fb" aria-live="polite"><span class="wait">Select Ship it or Fix first on each finding. The reasoning appears here.</span></div></div>
+      <div class="launch" id="r6launch"></div>
+    </div>`,
+  init(API) {
+    const $ = API.$;
+    const Q = [
+      { t: 'The event search box builds its database query by pasting in whatever the user types.', a: 'fix', tk: 'm2',
+        w: 'Fix it. That is SQL injection again, in a new spot. Use safe queries (parameters) everywhere, not just on the login page. <i>Real case: in 2023, the Cl0p gang used a SQL injection flaw in the MOVEit file-transfer tool to steal data from thousands of organizations.</i>' },
+      { t: 'Comments are encoded before they are shown, and the site sends a Content Security Policy.', a: 'ship', tk: 'm3',
+        w: 'Ship it. Encoding stops comments from becoming code, and the Content Security Policy is a second safety net. <i>Real case: in 2005, the Samy worm used cross-site scripting to add itself to over a million MySpace profiles in about a day.</i>' },
+      { t: 'Passwords are stored as SHA-256 hashes, without a salt.', a: 'fix', tk: 'm4',
+        w: 'Fix it. Fast, unsalted hashes crack quickly, and matching passwords give matching hashes. Use a slow, salted hash such as bcrypt or Argon2.' },
+      { t: 'Login allows unlimited password attempts, and there is no option for a second factor.', a: 'fix', tk: 'm4',
+        w: 'Fix it. Attackers try passwords leaked from other sites (credential stuffing). Limit attempts and offer multi-factor sign-in. <i>Real case: in 2023, attackers used reused passwords to break into 23andMe accounts, then reached data on about 6.9 million people through a relatives feature.</i>' },
+      { t: 'The sign-up form asks only for name, campus email and password. Phone number is optional.', a: 'ship', tk: 'm5',
+        w: 'Ship it. That is privacy by design: collect only what the feature needs.' },
+      { t: 'When something breaks, the error page shows the full database error and query to the user.', a: 'fix', tk: 'm2',
+        w: 'Fix it. Detailed errors hand attackers a map of your database. Show a friendly message to users and keep the details in a private log.' },
+    ];
+    const modOf = id => API.modules().find(m => m.id === id);
+    const ans = API.data('r6ans') || {};
+    const right = () => Q.filter((q, i) => ans[i] === q.a).length;
+    function draw() {
+      $('r6cards').innerHTML = Q.map((q, i) => { const a = ans[i], ok = a === q.a;
+        return `<div class="c6 ${a ? (ok ? 'ok' : 'no') : ''}"><div class="c6h"><span class="vd">${a ? (ok ? '✓ Right call' : '✗ Try again') : ''}</span><span class="qn">${i + 1}</span></div><p>${q.t}</p>
+          <div class="c6b"><button class="ship" data-i="${i}" data-a="ship" aria-pressed="${a === 'ship'}">✓ Ship it</button><button class="fixb" data-i="${i}" data-a="fix" aria-pressed="${a === 'fix'}">⚑ Fix first</button></div></div>`; }).join('');
+      $('r6count').textContent = `${right()} of ${Q.length} correct`;
+      if (right() === Q.length) API.mark('decide');
+      drawLaunch();
+    }
+    function drawLaunch() {
+      const mods = API.modules(), signed = API.data('r6signed'), allR = right() === Q.length;
+      const rows = mods.map(m => { const p = API.progress(m); return `<li class="${p >= 1 ? 'ok' : ''}"><span class="emo">${m.emo}</span>${m.title}<b>${p >= 1 ? '✓' : ''}</b></li>`; }).join('');
+      const ready = allR;
+      $('r6launch').innerHTML = `<div class="lh"><b>Launch report</b></div><ul class="lrows">${rows}</ul>
+        ${signed ? `<div class="signed"><p>Signed off by <b>${esc(signed.n || 'a Northgate reviewer')}</b><br><small>${signed.d}</small></p>
+          <ul class="take"><li>Never let user input become instructions: parameterized queries, encoded output.</li><li>Store secrets so a breach reveals little: slow, salted hashes; encryption for data you must read again.</li><li>Collect less: data you never collect can never leak.</li></ul>
+          <div class="fb"><button class="go" id="r6print">Print or save as PDF</button></div></div>`
+        : `<label class="fl" for="r6name">Your name for the report (stays in this browser)</label><div class="fb"><input id="r6name" maxlength="60" autocomplete="off"><button class="go" id="r6sign" ${ready ? '' : 'disabled'}>Sign off</button></div>
+          <p class="minor">${ready ? 'Ready to sign.' : 'Get all six findings right to unlock sign-off.'}</p>`}`;
+      if (signed) { $('r6print').onclick = () => printReport($('r6print'), $('r6launch')); }
+      else { $('r6sign').onclick = () => { API.data('r6signed', { n: $('r6name').value.trim(), d: new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) }); API.mark('sign'); drawLaunch(); }; }
+    }
+    $('r6cards').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; ans[b.dataset.i] = b.dataset.a; API.data('r6ans', ans); draw();
+      const qq = Q[b.dataset.i], ok = b.dataset.a === qq.a;
+      $('r6fb').innerHTML = `<b class="${ok ? 'okc' : 'noc'}">Finding ${+b.dataset.i + 1}: ${ok ? '' : 'not quite. '}</b>${ok ? qq.w : 'Think back to ' + modOf(qq.tk).title + ' and try the other call.'}`;
+      const nb = document.querySelector(`[data-i="${b.dataset.i}"][data-a="${b.dataset.a}"]`); nb && nb.focus(); });
+    draw();
+  }
+});
+
+boot();
+</script>
+</body>
+</html>

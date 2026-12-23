@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build It Right: Secure Coding Principles</title>
+<meta name="description" content="An interactive lesson on secure coding principles for high school and college students. Learners join a fictional startup as a new developer and fix six features: secure design principles, secrets and passwords, input validation, access control, failing securely and a final code review.">
+<style>
+
+:root{
+  --ink:#0f172a;--ink2:#334155;--mut:#64748b;--line:#e2e8f0;--bg:#f6f7f9;--card:#fff;
+  --safe:#0f766e;--safe-d:#115e59;--safe-l:#e6f4f2;--safe-m:#99d5cd;
+  --risk:#c2410c;--risk-l:#fff1eb;--risk-m:#fdba9d;
+  --gold:#a16207;--gold-l:#fef9e7;--kw:#4338ca;--kw-l:#eef2ff;
+  --r:12px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex;overflow:hidden}
+button,select{font:inherit}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;z-index:9;background:#fff;padding:8px}
+
+/* sidebar */
+nav{width:248px;flex:none;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 12px 12px}
+.brand{display:flex;gap:10px;align-items:center;margin:0 6px 4px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--safe);display:grid;place-items:center}
+.brand b{font-size:15px;line-height:1.2;display:block}.brand small{color:var(--mut);font-size:12px}
+.story{margin:12px 6px 14px;font-size:12.5px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:9px 11px}
+.story b{color:var(--ink)}
+.mods{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.mod{display:flex;gap:10px;align-items:center;padding:8px 9px;border-radius:10px;color:var(--ink2);text-decoration:none;font-size:14px;line-height:1.3}
+.mod:hover{background:var(--bg)}
+.mod.cur{background:var(--safe-l);color:var(--ink);font-weight:600}
+.mod .ring{width:30px;height:30px;flex:none;position:relative}
+.mod .ring svg{position:absolute;inset:0}
+.mod .ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mut)}
+.mod.cur .ring span{color:var(--safe)}.mod.done .ring span{color:#fff}
+.mod small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.navfoot{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding:0 6px}
+.navfoot a{font-size:13px;color:var(--safe-d);text-decoration:none;font-weight:600}
+.navfoot p{margin:0;font-size:11.5px;color:var(--mut)}
+
+/* main */
+main{flex:1;min-width:0;display:flex;flex-direction:column;height:100vh}
+.top{display:flex;align-items:center;gap:14px;padding:12px 24px;border-bottom:1px solid var(--line);background:#fff}
+.ticket{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.tag{font:600 11.5px var(--mono);color:var(--risk);background:var(--risk-l);border:1px solid var(--risk-m);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.tag.ok{color:var(--safe);background:var(--safe-l);border-color:var(--safe-m)}
+.ticket h1{font-size:18px;margin:0;line-height:1.3}
+.ticket .from{font-size:12.5px;color:var(--mut)}
+.timer{font-size:12.5px;color:var(--mut);white-space:nowrap}
+.body{flex:1;min-height:0;display:grid;grid-template-columns:300px 1fr;gap:18px;padding:16px 24px}
+.col{min-height:0;display:flex;flex-direction:column;gap:12px}
+.memo{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 15px}
+.memo p{margin:0;color:var(--ink2);font-size:14px}
+.memo .who{display:flex;gap:9px;align-items:center;margin-bottom:6px;font-size:12.5px;color:var(--mut)}
+.avatar{width:26px;height:26px;border-radius:50%;background:#e0e7ff;color:#3730a3;font-weight:700;font-size:11.5px;display:grid;place-items:center}
+.analogy{background:var(--gold-l);border:1px solid #f4e1a1;border-radius:var(--r);padding:12px 14px}
+.analogy b{font-size:12px;color:var(--gold);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:3px}
+.analogy p{margin:0;color:var(--ink2);font-size:14px}
+.analogy em{font-style:normal;font-weight:700;color:var(--ink)}
+.steps{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;flex:1;min-height:0;overflow:auto}
+.steps h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 8px}
+.steps ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.steps li{display:grid;grid-template-columns:22px 1fr;gap:9px;align-items:start;font-size:13.5px;color:var(--ink2);line-height:1.45}
+.steps li .ck{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;margin-top:1px}
+.steps li.done{color:var(--mut)}.steps li.done .ck{background:var(--safe);border-color:var(--safe)}
+.steps li.now{color:var(--ink);font-weight:600}.steps li.now .ck{border-color:var(--safe)}
+.steps code,.hint code{font:600 12.5px var(--mono);background:var(--bg);border:1px solid var(--line);padding:0 5px;border-radius:5px;color:var(--risk);cursor:pointer;white-space:nowrap}
+.hint{font-size:12.5px;color:var(--mut);margin:8px 0 0}
+
+/* lab */
+.lab{background:var(--card);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.labhead{display:flex;align-items:center;gap:12px;padding:9px 14px;border-bottom:1px solid var(--line)}
+.labhead b{font-size:14px;flex:1}
+.switch{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px}
+.switch button{border:0;background:none;padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--mut);cursor:pointer}
+.switch button[aria-pressed=true].v{background:var(--risk);color:#fff}
+.switch button[aria-pressed=true].s{background:var(--safe);color:#fff}
+.ctrl{display:flex;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line);background:#fbfcfd}
+.ib{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink2);flex:none}
+.ib:hover:not(:disabled){border-color:var(--safe);color:var(--safe)}.ib:disabled{opacity:.35;cursor:default}
+.ib.play{width:auto;padding:0 10px;gap:5px;display:flex;font-size:12.5px;font-weight:600;background:var(--ink);color:#fff;border-color:var(--ink)}
+.ctrl select{font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:#fff;color:var(--ink2)}
+.cap{flex:1;min-width:0;font-size:13.5px;color:var(--ink);line-height:1.35;padding-left:8px;border-left:3px solid var(--safe);margin-left:4px;min-height:36px;display:flex;align-items:center}
+.cap .n{font:700 11.5px var(--mono);color:var(--safe);margin-right:8px;white-space:nowrap}
+.stage{flex:1;min-height:0;padding:10px 14px 12px;display:grid;grid-template-columns:300px 30px 1fr;grid-template-rows:auto 16px 1fr;gap:0}
+.box{border:1.5px solid var(--line);border-radius:12px;padding:7px 10px;background:#fff;position:relative;transition:border-color .25s,box-shadow .25s;min-width:0}
+.box.on{border-color:var(--safe);box-shadow:0 0 0 4px var(--safe-l)}
+.box.on.bad{border-color:var(--risk);box-shadow:0 0 0 4px var(--risk-l)}
+.lbl{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.num{width:19px;height:19px;border-radius:50%;background:var(--ink);color:#fff;font:700 11px var(--mono);display:grid;place-items:center;flex:none;letter-spacing:0}
+.box.on .num{background:var(--safe)}
+.lbl small{text-transform:none;letter-spacing:0;font-weight:500;color:var(--mut);font-size:12px}
+/* form */
+.fm label{display:block;font-size:11.5px;color:var(--mut);font-weight:600;margin-top:2px}
+.fm input{width:100%;font:13px var(--mono);padding:5px 7px;border:1.5px solid #cbd5e1;border-radius:7px;color:var(--ink)}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:6px}.fb{display:flex;gap:6px;align-items:stretch;margin-top:6px}
+.fm input:focus{border-color:var(--safe);outline:none;box-shadow:0 0 0 3px var(--safe-l)}
+.fm .go{flex:none;border:0;background:var(--ink);color:#fff;border-radius:7px;padding:7px;font-weight:600;cursor:pointer;font-size:13.5px}
+.status{flex:1;font-size:12px;border-radius:7px;padding:6px 8px;line-height:1.35;background:var(--bg);color:var(--mut)}
+.status.ok{background:var(--safe-l);color:var(--safe-d)}.status.bad{background:var(--risk-l);color:var(--risk)}
+/* connectors */
+.ch,.cv{position:relative;display:flex;align-items:center;justify-content:center}
+.ch::before{content:"";position:absolute;left:4px;right:4px;top:50%;border-top:2px dashed #cbd5e1}
+.ch::after{content:"";position:absolute;right:2px;top:calc(50% - 5px);border:5px solid transparent;border-left:7px solid #cbd5e1;border-right:0}
+.cv::before{content:"";position:absolute;top:2px;bottom:2px;left:50%;border-left:2px dashed #cbd5e1}
+.cv::after{content:"";position:absolute;bottom:0;left:calc(50% - 5px);border:5px solid transparent;border-top:7px solid #cbd5e1;border-bottom:0}
+.pk{position:absolute;z-index:3;font:600 10.5px var(--mono);background:var(--ink);color:#fff;border-radius:999px;padding:2px 7px;white-space:nowrap;opacity:0;pointer-events:none}
+.pk.bad{background:var(--risk)}.pk.good{background:var(--safe)}
+.ch .pk.go{animation:goH var(--d,900ms) ease-in-out forwards}
+.cv .pk.go{animation:goV var(--d,900ms) ease-in-out forwards}
+@keyframes goH{0%{left:-150px;opacity:0}15%{opacity:1}85%{opacity:1}100%{left:30px;opacity:0}}
+@keyframes goV{0%{top:-14px;opacity:0}15%{opacity:1}85%{opacity:1}100%{top:20px;opacity:0}}
+/* app server */
+.slip{font:13px/1.75 var(--mono);background:#fbfbf8;border:1px solid #e7e5dc;border-radius:8px;padding:6px 9px;color:var(--ink2);word-break:break-word;
+  background-image:repeating-linear-gradient(transparent,transparent 21px,#efeee7 22px)}
+.slip .k{color:var(--kw);font-weight:600}.slip .blank{color:#94a3b8}.slip .q{color:var(--safe);font-weight:700}
+.u{background:var(--risk-l);color:var(--risk);border-radius:4px;padding:0 2px;box-shadow:inset 0 -2px var(--risk-m);font-weight:700}
+.u.plain{background:var(--safe-l);color:var(--safe-d);box-shadow:inset 0 -2px var(--safe-m)}
+.pop{animation:pop .45s ease-out both}
+@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.96)}to{opacity:1;transform:none}}
+.env{margin-top:7px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mut)}
+.env span{font:12.5px var(--mono);background:var(--safe-l);border:1.5px solid var(--safe-m);border-radius:6px;padding:1px 7px;color:var(--safe-d)}
+.env b{font-weight:600;color:var(--safe-d)}
+/* database */
+.db{grid-column:1/-1;display:grid;grid-template-columns:1fr 30px 178px;grid-template-rows:auto 10px 1fr;border:1.5px dashed #cbd5e1;border-radius:14px;padding:9px 11px 11px;background:#fbfcfd;min-height:0;position:relative}
+.dbtag{position:absolute;top:-10px;left:14px;background:#fff;padding:0 8px;font-size:11.5px;font-weight:700;color:var(--ink2);display:flex;gap:6px;align-items:center}
+.parser{grid-column:1/-1}
+.chips{display:flex;flex-wrap:wrap;gap:4px;min-height:28px;align-items:center}
+.chip{font:12.5px var(--mono);padding:1px 7px;border-radius:6px;border:1.5px solid var(--line);background:#fff;color:var(--ink2);white-space:pre}
+.chip.kw{color:var(--kw);background:var(--kw-l);border-color:#c7d2fe;font-weight:600}
+.chip.id{color:#0f172a;background:#f1f5f9}
+.chip.str,.chip.num{color:#854d0e;background:#fefce8;border-color:#fde68a}
+.chip.op{color:var(--ink2)}
+.chip.param{color:var(--safe-d);background:var(--safe-l);border-color:var(--safe-m);font-weight:700}
+.chip.cm{color:#94a3b8;text-decoration:line-through;background:#f8fafc}
+.chip.user{border-style:dashed;border-color:var(--risk);box-shadow:0 0 0 2px var(--risk-l)}
+.chip.err{color:#fff;background:var(--risk);border-color:var(--risk)}
+.chips .chip{animation:pop .35s ease-out both}
+.legend{display:flex;gap:12px;font-size:11.5px;color:var(--mut);margin-top:5px;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:4px;border:1.5px solid var(--line)}
+.legend .lu{border:1.5px dashed var(--risk);background:var(--risk-l)}
+.meaning{margin-top:6px;font-size:13px;color:var(--ink2);min-height:24px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.cl{font:12.5px var(--mono);border:1.5px solid var(--line);border-radius:7px;padding:1px 7px;background:#fff;white-space:nowrap}
+.cl b{font:700 10.5px var(--mono);margin-left:6px;padding:0 5px;border-radius:4px}
+.cl.t{border-color:#86efac;background:#f0fdf4}.cl.t b{background:#16a34a;color:#fff}
+.cl.f{border-color:#fecaca;background:#fef2f2}.cl.f b{background:#dc2626;color:#fff}
+.cl .from{color:var(--risk);font-weight:700}
+.op2{font:700 12px var(--mono);color:var(--kw)}
+.ign{font:12px var(--mono);color:#94a3b8;text-decoration:line-through}
+.igl{font-size:11.5px;color:var(--mut);font-style:italic}
+.exec{min-height:0;display:flex;flex-direction:column}
+.check{font-size:12.5px;min-height:24px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:5px}
+.check .rn{font-weight:700;color:var(--ink2);margin-right:2px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-bottom:1px solid var(--line)}
+td{padding:2px 8px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12.5px;transition:background .25s}
+td.mk{width:70px;font-family:inherit;font-size:12px;font-weight:700}
+tr.scan td{background:#fefce8}
+tr.scan td:first-child{box-shadow:inset 3px 0 #eab308}
+tr.yes td{background:var(--risk-l)}tr.yes td.mk{color:var(--risk)}
+tr.yes.good td{background:var(--safe-l)}tr.yes.good td.mk{color:var(--safe-d)}
+tr.no td{color:#94a3b8}tr.no td.mk{color:#94a3b8}
+.note{font-size:11.5px;color:var(--mut);margin-top:4px}
+.res{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink2)}
+.res .big{font:700 26px/1 system-ui;color:var(--ink)}
+.res .out{border-radius:8px;padding:7px 9px;font-size:12.5px;line-height:1.4}
+.res .out.bad{background:var(--risk-l);color:var(--risk)}.res .out.ok{background:var(--safe-l);color:var(--safe-d)}.res .out.n{background:var(--bg);color:var(--mut)}
+.wait{color:#94a3b8;font-size:12.5px;font-style:italic}
+
+.foot{display:flex;align-items:center;justify-content:space-between;padding:10px 24px;border-top:1px solid var(--line);background:#fff}
+.btn{border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:7px 16px;border-radius:9px;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--safe);border-color:var(--safe);color:#fff}
+.btn.primary:disabled{background:#cbd5e1;border-color:#cbd5e1;cursor:not-allowed}
+.btn.ghost{border-color:transparent;color:var(--safe-d)}
+.dots{display:flex;gap:6px}.dot{width:8px;height:8px;border-radius:50%;background:var(--line)}.dot.on{background:var(--safe)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.pk{display:none}}
+@media (max-width:1100px){body{overflow:auto;display:block}nav{width:auto;border-right:0;border-bottom:1px solid var(--line)}.mods{flex-direction:row;flex-wrap:wrap}.navfoot,.story{display:none}
+ main{height:auto}.body{grid-template-columns:1fr}.stage{grid-template-columns:1fr;grid-template-rows:auto}.ch{height:22px}.ch::before,.ch::after{display:none}.db{grid-template-columns:1fr}.db .ch{display:none}}
+
+/* ===== shared additions for modules 1, 3-6 ===== */
+.linkbtn{background:none;border:0;padding:0;color:var(--mut);text-decoration:underline;cursor:pointer;font-size:12.5px;text-align:left}
+.small{font-size:12.5px;color:var(--mut)}
+.minor{font-size:12px;color:var(--mut);line-height:1.4;margin:4px 0 0}
+.center{text-align:center}
+.fl{display:block;font-size:11.5px;color:var(--mut);font-weight:600;margin:4px 0 2px}
+.lab input:not([type]),.lab input[type=text]{width:100%;font:13px var(--mono);padding:5px 7px;border:1.5px solid #cbd5e1;border-radius:7px;color:var(--ink);min-width:0}
+.lab input:focus{border-color:var(--safe);outline:none;box-shadow:0 0 0 3px var(--safe-l)}
+.go{flex:none;border:0;background:var(--ink);color:#fff;border-radius:7px;padding:6px 12px;font-weight:600;cursor:pointer;font-size:13px}
+.go:disabled{background:#cbd5e1;cursor:not-allowed}
+.go.alt{background:#fff;color:var(--ink2);border:1.5px solid var(--line)}
+.go.alt:disabled{color:#cbd5e1;background:#fff}
+.go.wide{width:100%;margin-top:6px;padding:7px}
+.mono{font-family:var(--mono)}
+.lab{display:flex;flex-direction:column;min-height:0}
+.tabpane{flex:1;min-height:0;display:flex;flex-direction:column}
+.tabpane[hidden]{display:none}
+
+/* tabs + segmented */
+.tabs{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:10px}
+.tabs button{border:0;background:none;padding:5px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:9px;overflow:hidden;background:#fff;margin:2px 0 4px}
+.seg button{flex:1;border:0;background:none;padding:5px 8px;font-size:12.5px;font-weight:600;color:var(--mut);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-checked=true]{background:var(--ink);color:#fff}
+.seg.sm button{padding:3px 8px;font-size:12px}
+
+/* ---- module 1 ---- */
+.m1{flex:1;min-height:0;display:grid;grid-template-columns:1fr;grid-template-rows:auto auto auto 1fr;gap:10px;padding:12px 16px}
+.m1cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;min-height:62px}
+.m1card{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35;color:var(--ink2);cursor:grab;box-shadow:0 1px 2px rgba(15,23,42,.05);transition:transform .15s,border-color .15s}
+.m1card:hover{transform:translateY(-2px);border-color:#cbd5e1}
+.m1card.sel{border-color:var(--ink);box-shadow:0 0 0 3px #e2e8f0;transform:translateY(-2px)}
+.m1card.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.m1done{grid-column:1/-1;margin:0;color:var(--safe-d);font-weight:600;font-size:13.5px;align-self:center}
+.m1bins{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.m1bin{display:flex;flex-direction:column;text-align:left;border:2px solid var(--line);background:#fbfcfd;border-radius:12px;padding:9px 10px;min-height:150px;cursor:default;transition:border-color .2s,background .2s}
+.m1bin.ready{cursor:pointer;border-style:dashed;border-color:#94a3b8}
+.m1bin.ready:hover,.m1bin.over{border-color:var(--safe);background:var(--safe-l)}
+.m1bin .bh{display:flex;gap:8px;align-items:center;color:var(--safe-d)}
+.m1bin .bh b{display:block;color:var(--ink);font-size:14px}.m1bin .bh small{color:var(--mut);font-size:12px}
+.m1bin .bl{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.m1in{font-size:12px;line-height:1.3;background:#fff;border:1px solid var(--line);border-left:3px solid var(--safe);border-radius:6px;padding:4px 7px;color:var(--ink2)}
+.m1in.pop{animation:pop .45s ease-out both}
+.m1why{font-size:13.5px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:8px 12px;min-height:38px}
+span.ok{color:var(--safe-d);font-weight:700}span.no{color:var(--risk);font-weight:700}
+.m1q{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;align-self:start}
+.qq{margin:0 0 8px;font-size:14px}
+.opts{display:flex;flex-direction:column;gap:5px}
+.opt{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer;color:var(--ink2)}
+.opt:hover{border-color:#cbd5e1}.opt.right{border-color:var(--safe);background:var(--safe-l);color:var(--safe-d);font-weight:600}.opt.wrong{border-color:var(--risk-m);background:var(--risk-l);color:var(--risk)}
+.why{font-size:13px;color:var(--ink2);margin:7px 0 0;min-height:1em}
+
+/* ---- module 3 ---- */
+.box form{margin:0}
+.slip.html{font-size:12.5px;line-height:1.7}
+.chip.txt{background:#fff}
+.chip.code{color:#fff;background:#dc2626;border-color:#dc2626;font-weight:600}
+.chip.kw.danger{color:#b91c1c;background:#fee2e2;border-color:#fca5a5}
+.chip.user.code{box-shadow:0 0 0 2px #fecaca}
+.db:has(#x3s5){grid-template-columns:1fr 30px 270px}
+.cmts{list-style:none;margin:0;padding:0;font-size:13px;display:flex;flex-direction:column;gap:4px}
+.cmts li{background:var(--bg);border-radius:8px;padding:4px 8px;color:var(--ink2);word-break:break-word}
+.cmts li:last-child{animation:pop .45s ease-out both}
+.broken{font-size:12px;color:var(--mut);border:1px dashed #cbd5e1;border-radius:4px;padding:0 4px}
+.steal{margin-top:7px;border-radius:8px;background:var(--risk-l);padding:6px 8px;font-size:12px;color:var(--risk)}
+.steal .sr{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px;height:24px}
+.steal .mini{font-weight:700;font-size:11px}.steal .evil{color:#7c2d12}
+.steal .ch.sm{height:20px}
+.steal code{font-size:11.5px;word-break:break-all}
+.sline{line-height:1.45;margin-top:3px}
+
+/* ---- module 4 ---- */
+.db:has(#h4s4){grid-template-columns:1fr 30px 1fr;grid-template-rows:1fr}
+.xf p{margin:0 0 4px;font-size:12.5px;color:var(--ink2);line-height:1.4}
+.eq{font-size:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.eq code{background:var(--bg);border-radius:5px;padding:1px 6px}
+.salt{color:#7e22ce;background:#f3e8ff;border-radius:4px;padding:0 3px}
+#h4store td{font-size:12px}
+tr.dup td{background:#fef3c7}
+#h4same{min-height:1.2em;font-weight:600;color:#92400e}
+.list{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:6px}
+.list code{font-size:11.5px;background:var(--bg);border-radius:5px;padding:0 5px;color:var(--mut)}
+.list code.hit{background:var(--risk);color:#fff}
+.atk{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.crk{border:1.5px solid var(--line);border-radius:8px;padding:4px 7px;font-size:12.5px;transition:all .3s}
+.crk code{font-size:12px;color:var(--mut)}
+.crk.got{border-color:var(--risk-m);background:var(--risk-l)}.crk.got code{color:var(--risk);font-weight:700}
+.crk.safe{border-color:var(--safe-m);background:var(--safe-l)}.crk.safe code{color:var(--safe-d)}
+.out{margin-top:6px;border-radius:8px;padding:6px 9px;font-size:13px;font-weight:600}
+.out.bad{background:var(--risk-l);color:var(--risk)}.out.ok{background:var(--safe-l);color:var(--safe-d)}
+.tools{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px 16px 6px;align-content:start}
+.tools .lbl svg{color:var(--safe)}
+.hex{margin:4px 0;background:#fbfbf8;border:1px solid #e7e5dc;border-radius:8px;padding:6px 8px;min-height:44px;font-size:12px;word-break:break-all;line-height:1.5}
+.hex code{font-size:12px}
+.hex mark{background:#fde68a;color:#92400e;border-radius:2px}
+
+/* ---- module 5 ---- */
+.fields{display:grid;grid-template-columns:1fr;gap:5px;padding:10px 16px 4px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) 230px 16px;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:5px 9px;background:#fff;transition:border-color .2s,background .2s}
+.frow.ok{border-color:var(--safe-m);background:#fbfefd}.frow.no{border-color:var(--risk-m);background:#fffaf7}
+.fl2 b{font-size:13.5px;margin-right:8px}.fl2 small{font-size:12px;color:var(--mut)}
+.frow .seg{margin:0}
+.frow .seg button[aria-checked=true].req{background:var(--ink)}
+.frow .seg button[aria-checked=true].opt{background:var(--kw)}
+.frow .seg button[aria-checked=true].del{background:var(--risk)}
+.fmark{font-weight:800;font-size:14px;text-align:center}.frow.ok .fmark{color:var(--safe)}.frow.no .fmark{color:var(--risk)}
+.fieldwhy{margin:6px 16px 0;font-size:13.5px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:8px 12px;min-height:38px}
+.leak{flex:1;min-height:0;display:grid;grid-template-columns:1fr 92px 1fr;gap:10px;padding:10px 14px 6px;align-items:start}
+.rec{display:flex;flex-direction:column;gap:3px}
+.rf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:6px;align-items:center;font-size:12.5px;border-radius:7px;padding:2px 7px;background:var(--bg);transition:background .3s,color .3s}
+.rf span{color:var(--mut);font-size:12px}.rf span i{font-style:normal;color:var(--kw)}
+.rf code{font-size:12px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rf.ex{background:var(--risk-l)}.rf.ex code{color:var(--risk);font-weight:700}
+.rf.half{background:#f5f3ff}
+.rf em{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--risk);border-radius:999px;padding:0 7px;justify-self:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rf.gone{display:block;background:var(--safe-l);color:var(--safe-d);font-weight:600;margin-top:4px}
+.rf.gone small{display:block;font-weight:400;font-size:11.5px}
+.thief{display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center;text-align:center;padding:30px 0}
+.cab{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mut);font-weight:600}
+.cab.evil{color:var(--risk)}
+.thief .cv{height:100%;min-height:60px;width:100%}
+.harms{padding:0 14px 10px;min-height:60px;max-width:560px;margin:0 auto;width:100%}
+.hlist{display:flex;flex-wrap:wrap;gap:4px}
+.htag{font-size:12px;font-weight:600;color:var(--risk);background:var(--risk-l);border:1px solid var(--risk-m);border-radius:999px;padding:1px 9px;animation:pop .4s ease-out both}
+.hbars small{font-size:11px;color:var(--mut)}
+.hbar{display:grid;grid-template-columns:120px 1fr 28px;gap:8px;align-items:center;font-size:12.5px;margin-bottom:3px}
+.track{height:12px;background:var(--bg);border-radius:4px;overflow:hidden}
+.fill{display:block;height:100%;border-radius:4px;transition:width .9s ease-out}
+.fill.bad{background:var(--risk)}.fill.good{background:var(--safe)}.fill.mid{background:#d97706}
+.laws{padding:10px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;overflow:auto}
+.laws>.minor{grid-column:1/-1}
+.lq{border:1.5px solid var(--line);border-radius:12px;padding:8px 11px;background:#fff}
+.lq.ok{border-color:var(--safe-m)}.lq.no{border-color:var(--risk-m)}
+.lq>p:not(.lw){margin:0 0 6px;font-size:13.5px;display:flex;gap:7px}
+.qn{flex:none;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font:700 11px var(--mono);display:grid;place-items:center}
+.lw{font-size:12px;line-height:1.45;color:var(--ink2);margin:6px 0 0}
+.lq.ok .seg button[aria-checked=true]{background:var(--safe)}.lq.no .seg button[aria-checked=true]{background:var(--risk)}
+
+/* ---- module 6 ---- */
+.r6{flex:1;min-height:0;display:grid;grid-template-columns:1fr 250px;gap:14px;padding:12px 16px}
+.left6{display:flex;flex-direction:column;gap:10px;min-height:0}
+.cards6{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+.fb6{background:var(--bg);border-radius:10px;padding:8px 12px;font-size:12.5px;line-height:1.45;color:var(--ink2);min-height:60px}
+.fb6 i{color:var(--mut)}.okc{color:var(--safe-d)}.noc{color:var(--risk)}
+.vd{font-size:12px;font-weight:700;margin-left:auto;margin-right:8px}.c6.ok .vd{color:var(--safe-d)}.c6.no .vd{color:var(--risk)}
+.c6{border:1.5px solid var(--line);border-radius:12px;padding:7px 10px;background:#fff;display:flex;flex-direction:column}
+.c6.ok{border-color:var(--safe-m)}.c6.no{border-color:var(--risk-m)}
+.c6h{display:flex;align-items:center}
+.tk{font:700 10.5px var(--mono);color:var(--mut);background:var(--bg);border-radius:5px;padding:1px 6px}
+.c6 p{margin:4px 0 6px;font-size:12.5px;line-height:1.4;color:var(--ink2);flex:1}
+.c6b{display:flex;gap:6px}
+.c6b button{flex:1;white-space:nowrap;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:3px 4px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink2)}
+.c6b .ship[aria-pressed=true]{background:var(--safe);border-color:var(--safe);color:#fff}
+.c6b .fixb[aria-pressed=true]{background:var(--risk);border-color:var(--risk);color:#fff}
+.c6.no .c6b button[aria-pressed=true]{opacity:.75}
+.c6 .lw{font-size:12px}.c6 .lw i{color:var(--mut)}
+.launch{border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:10px 12px;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+.lh{display:flex;justify-content:space-between;align-items:baseline}.lh span{font-size:12px;color:var(--mut)}
+.lrows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;}
+.lrows li{display:grid;grid-template-columns:58px 1fr auto;gap:5px;font-size:12px;align-items:center;color:var(--ink2)}
+.lrows li b{font-size:11.5px;color:var(--mut)}.lrows li.ok b{color:var(--safe-d)}
+.rocket{position:absolute;right:12px;top:40px;width:14px;height:136px}
+.meter{width:100%;height:100%;background:var(--bg);border-radius:7px;display:flex;align-items:flex-end;overflow:hidden}
+.meter span{display:block;width:100%;background:linear-gradient(var(--safe),#14b8a6);border-radius:7px;transition:height 1s ease-out}
+.signed{border-top:1px dashed var(--line);padding-top:6px}
+.signed p{margin:0;font-size:13px}.signed small{color:var(--mut)}
+.take{margin:6px 0;padding-left:16px;font-size:12px;color:var(--ink2);line-height:1.4}
+.launch .fb input{flex:1}
+.fb{flex-wrap:wrap}
+
+@media (max-width:1100px){.m1cards,.m1bins,.fields,.laws,.cards6,.tools{grid-template-columns:1fr}.cards6{grid-template-columns:1fr 1fr}.r6,.leak,.harms{grid-template-columns:1fr}.db:has(#x3s5),.db:has(#h4s4){grid-template-columns:1fr}}
+@media print{
+  body{display:block;overflow:visible;background:#fff}nav,.foot,.col,.labhead,.left6,.skip,.go,.fb,.rocket{display:none!important}
+  main,.body,.lab,.r6{display:block;height:auto;padding:0;border:0}
+  .launch{border:0;max-width:640px}
+  .top{border:0}
+}
+
+.steps code,.hint code{overflow-wrap:anywhere;white-space:normal}
+#x3db td{word-break:break-all;font-size:12px}
+#x3wall .cmts li{padding:3px 8px}
+
+/* emoji tiles (match the Teaching Library cards) */
+.emo{line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.tile{position:relative;flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:17px;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--g) 46%,#fff),color-mix(in srgb,var(--g) 14%,#fff))}
+.tile .emo{filter:drop-shadow(0 1px 2px rgba(20,34,56,.18))}
+.tile.big{width:40px;height:40px;border-radius:11px;font-size:22px}
+.tdone{position:absolute;right:-4px;bottom:-4px;width:15px;height:15px;border-radius:50%;background:var(--safe);color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center;border:2px solid #fff}
+.brand{align-items:center}.brand b{font-size:17px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tk{font:600 11.5px system-ui,sans-serif;color:var(--ink2);background:none;padding:0}
+.lrows li{grid-template-columns:20px 1fr auto}.lrows .emo{font-size:14px}
+.c6h .vd{margin-left:0;margin-right:auto}
+
+/* ===== Build It Right: lesson-specific components ===== */
+.mini2{font-size:12.5px;color:var(--ink2);display:flex;flex-direction:column;gap:3px;min-height:22px}
+.mini2 code{font-size:12px;background:var(--bg);border-radius:5px;padding:1px 6px;align-self:flex-start}
+.mini2 small{color:var(--mut);font-size:11.5px}
+
+/* ---- module 1 ---- */
+.b1{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px 16px}
+.b1cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;min-height:58px}
+.b1card{text-align:left;border:1.5px solid var(--line);background:#fbfbf8;border-radius:10px;padding:7px 9px;cursor:grab;box-shadow:0 1px 2px rgba(15,23,42,.05);transition:transform .15s,border-color .15s}
+.b1card pre{margin:0;font:12px/1.45 var(--mono);color:var(--ink);white-space:pre-wrap;word-break:break-word}
+.b1card:hover{transform:translateY(-2px);border-color:#cbd5e1}
+.b1card.sel{border-color:var(--ink);box-shadow:0 0 0 3px #e2e8f0;transform:translateY(-2px)}
+.b1card.shake{animation:shake .4s}
+.b1bins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.b1bin{display:flex;flex-direction:column;gap:5px;text-align:left;border:2px solid var(--line);background:#fbfcfd;border-radius:12px;padding:8px 10px;min-height:66px;cursor:default;transition:border-color .2s,background .2s}
+.b1bin.ready{cursor:pointer;border-style:dashed;border-color:#94a3b8}
+.b1bin.ready:hover,.b1bin.over{border-color:var(--safe);background:var(--safe-l)}
+.b1bin .bh{display:flex;gap:8px;align-items:center}.b1bin .bh .emo{font-size:20px}
+.b1bin .bh b{display:block;color:var(--ink);font-size:13.5px}.b1bin .bh small{color:var(--mut);font-size:11.5px}
+.b1in{font-size:11.5px;font-weight:700;color:var(--safe-d);background:var(--safe-l);border-radius:6px;padding:2px 7px;align-self:flex-start}
+.b1in.pop{animation:pop .45s ease-out both}
+.b1 .m1why{min-height:38px}
+
+/* ---- code lab ---- */
+.clab{display:flex;flex-direction:column;gap:7px;min-height:0;flex:1}
+.clhead{display:flex;align-items:center;gap:10px}
+.clhead b{font-size:13px;flex:1;color:var(--ink2);font-family:var(--mono);font-weight:600}
+.clhead .seg{margin:0;flex:none}.clhead .seg button{white-space:nowrap}
+textarea.code{width:100%;min-height:118px;flex:none;resize:vertical;font:12.5px/1.55 var(--mono);color:var(--ink);background:#fbfbf8;border:1.5px solid #cbd5e1;border-radius:9px;padding:7px 10px;tab-size:2}
+textarea.code:focus{border-color:var(--safe);outline:none;box-shadow:0 0 0 3px var(--safe-l)}
+.clopts{display:flex;flex-direction:column;gap:5px}
+.clopt{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:5px 9px;cursor:pointer}
+.clopt pre{margin:0;font:11.5px/1.45 var(--mono);color:var(--ink2);white-space:pre-wrap}
+.clopt .ol{width:20px;height:20px;border-radius:50%;background:var(--bg);font:700 11px var(--mono);display:grid;place-items:center;color:var(--mut)}
+.clopt[aria-checked=true]{border-color:var(--ink);box-shadow:0 0 0 3px #e2e8f0}.clopt[aria-checked=true] .ol{background:var(--ink);color:#fff}
+.clres table{font-size:12px}
+.clres td{font-size:12px;padding:2px 8px}
+.clres tr.pass td{background:#f0fdf4}.clres tr.fail td{background:var(--risk-l)}
+.clres tr.pass .mk{color:#16a34a}.clres tr.fail .mk{color:var(--risk)}
+.clres tbody tr{animation:pop .35s ease-out both}
+.clres td:first-child{font-family:inherit}
+.fatal{color:var(--risk);font-family:inherit!important;font-weight:600}
+.clsum{font-size:13px;color:var(--ink2);margin-top:5px;min-height:1.3em}
+.lanes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lane{border:1.5px dashed var(--line);border-radius:11px;padding:6px 8px;min-height:120px;display:flex;flex-direction:column;gap:4px}
+.lane h4{margin:0 0 2px;font-size:12px;color:var(--ink2)}
+.lane.in{background:#fbfefd}.lane.out{background:#fffbf9}
+.guest{display:flex;justify-content:space-between;gap:8px;font-size:12px;border-radius:7px;padding:3px 8px;animation:slidein .4s ease-out both;border:1.5px solid}
+.guest.pass{border-color:var(--safe-m);background:var(--safe-l);color:var(--safe-d)}
+.guest.fail{border-color:var(--risk-m);background:var(--risk-l);color:var(--risk)}
+.guest b{font-size:11.5px;white-space:nowrap}
+@keyframes slidein{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+
+/* ---- module 2 ---- */
+.k2{flex:1;min-height:0;display:grid;grid-template-columns:1fr 230px;gap:12px;padding:10px 14px 12px}
+.codev{list-style:none;margin:0 0 6px;padding:0;background:#fbfbf8;border:1px solid #e7e5dc;border-radius:9px;overflow:hidden}
+.cline{display:grid;grid-template-columns:24px 1fr;width:100%;text-align:left;border:0;background:none;padding:3px 8px;cursor:pointer;border-left:3px solid transparent}
+.cline:hover:not(:disabled){background:#f1f5f9}
+.cline:disabled{cursor:default}
+.cline .ln{font:11px var(--mono);color:#94a3b8;padding-top:1px}
+.cline code{font:12px/1.5 var(--mono);color:var(--ink);white-space:pre-wrap;word-break:break-all}
+.cline.flag{background:var(--risk-l);border-left-color:var(--risk)}.cline.flag code{color:var(--risk);font-weight:600}
+.cline.fixed{background:var(--safe-l);border-left-color:var(--safe);animation:pop .45s ease-out both}.cline.fixed code{color:var(--safe-d);font-weight:600}
+.k2flow{display:flex;flex-direction:column;min-height:0}
+.k2flow .cv{height:18px;flex:none}
+.file{font-size:12.5px;font-weight:600}.file small{display:block;font-weight:400;color:var(--mut);font-size:11px}
+.hit{font-size:12px;color:var(--risk);background:var(--risk-l);border-radius:6px;padding:2px 7px;font-weight:600}
+.botok{font-size:12.5px;color:var(--safe-d);font-weight:700}
+.scanbar{height:6px;background:var(--bg);border-radius:3px;overflow:hidden}.scanbar span{display:block;height:100%;width:35%;background:#94a3b8;border-radius:3px;animation:scan 1.1s ease-in-out infinite alternate}
+@keyframes scan{from{margin-left:0}to{margin-left:65%}}
+.rules{margin:10px 14px 0;font-size:12.5px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:7px 11px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.rules>b{width:100%;color:var(--ink)}
+#k2paneB .clab{padding:8px 14px 10px}
+
+/* ---- module 3 ---- */
+.b3{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:10px 14px 12px}
+.b3 .m1q{padding:8px 11px}.b3 .qq{font-size:13px;margin-bottom:6px}.b3 .opt{padding:4px 10px;font-size:12.5px}
+.b3 textarea.code{min-height:104px}
+.b3 .lane{min-height:0}
+
+/* ---- module 4 ---- */
+.a4{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:10px 14px 12px}
+.url{display:flex;align-items:center;gap:4px;background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;font:13px var(--mono);color:var(--mut);flex-wrap:wrap}
+.url .host{color:var(--ink2)}
+.url input{width:70px!important;font:700 13px var(--mono)!important;padding:3px 6px!important;border-radius:6px!important}
+.url .go{border-radius:999px;padding:4px 14px}
+.url .quick{margin-left:auto;font:12px system-ui,sans-serif;color:var(--mut);display:flex;gap:6px;align-items:center;padding-right:6px}
+.url .quick .linkbtn{color:var(--safe-d);font-weight:600}
+.flow4{display:grid;grid-template-columns:1fr 26px 1fr 26px 1fr 26px 1fr;align-items:stretch}
+.flow4 .box{min-height:92px}
+.pass2{color:#16a34a;font-weight:700;font-size:12.5px}.fail2{color:var(--risk);font-weight:700;font-size:12.5px}
+.miss{color:var(--risk);font-weight:700;font-size:12.5px;border:1.5px dashed var(--risk-m);border-radius:6px;padding:2px 6px;align-self:flex-start}
+#a4s5{min-height:150px}
+.pg{display:flex;flex-direction:column;gap:3px;max-width:360px;border:1.5px solid var(--line);border-radius:11px;padding:9px 12px;font-size:13px;animation:pop .45s ease-out both}
+.pg b{font-size:15px}.pg small{color:var(--mut)}
+.pg.leak{border-color:var(--risk-m);background:var(--risk-l)}.pg.leak span{color:var(--risk);font-weight:600}
+.pg.denied{border-color:var(--safe-m);background:var(--safe-l);color:var(--safe-d)}
+#a4paneB .clab{padding:10px 14px 12px}
+
+/* ---- module 5 ---- */
+.f5{flex:1;min-height:0;display:grid;grid-template-columns:190px 26px 1fr;grid-template-rows:auto 22px auto;align-items:start;align-content:start;padding:12px 14px;position:relative}
+.f5 .ch{height:100%;min-height:60px}
+.f5 .cv{height:22px}
+.codeb{margin:0;font:12.5px/1.7 var(--mono);color:var(--ink2);background:#fbfbf8;border:1px solid #e7e5dc;border-radius:9px;padding:7px 10px;white-space:pre}
+.codeb span{display:inline-block;width:100%;border-radius:4px;padding:0 4px;transition:background .25s}
+.codeb .hl{background:var(--safe-l);color:var(--safe-d);font-weight:600}
+.codeb .hlbad{background:var(--risk-l);color:var(--risk);font-weight:600}
+.dbdown{justify-self:start;align-self:center;font-size:13px;color:var(--mut);border:1.5px dashed #cbd5e1;border-radius:10px;padding:6px 14px;background:#fff}
+.dbdown b{color:var(--risk)}
+.dbdown.boom{animation:boom .5s ease-in-out 2;border-color:var(--risk)}
+@keyframes boom{25%{transform:translateX(-4px) rotate(-1deg)}75%{transform:translateX(4px) rotate(1deg)}}
+.msgs{padding:10px 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+.msg{border:1.5px solid var(--line);border-radius:12px;padding:8px 11px;background:#fff}
+.msg.ok{border-color:var(--safe-m)}.msg.no{border-color:var(--risk-m)}
+.msg>p:first-child{margin:0 0 6px;font-size:13.5px;display:flex;gap:7px}
+.mopts{display:flex;flex-direction:column;gap:5px}
+.mopts button{text-align:left;border:1.5px solid var(--line);background:#fbfbf8;border-radius:8px;padding:5px 9px;cursor:pointer}
+.mopts button code{font-size:12px;color:var(--ink2);white-space:pre-wrap}
+.mopts button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px #e2e8f0}
+.msg.ok .mopts button[aria-pressed=true]{border-color:var(--safe);background:var(--safe-l)}
+.msg.no .mopts button[aria-pressed=true]{border-color:var(--risk);background:var(--risk-l)}
+
+/* ---- module 6 ---- */
+.c6code{margin:0 0 7px;font:11.5px/1.45 var(--mono);background:#fbfbf8;border:1px solid #e7e5dc;border-radius:7px;padding:4px 7px;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+.c6 p{flex:none!important;margin-bottom:4px!important}
+.c6b{margin-top:auto}
+.c6b button{font-size:12px!important}
+
+@media (max-width:1100px){.b1cards,.b1bins,.lanes,.msgs{grid-template-columns:1fr}.k2,.f5{grid-template-columns:1fr}.flow4{grid-template-columns:1fr}.flow4 .ch,.f5 .ch{display:none}}
+
+.b3.quizmode .lanes,.b3.quizmode .clsum,.b3.quizmode .clres{display:none!important}
+.b3:not(.quizmode) #v3q{display:none}
+.qtop{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;margin-bottom:6px}
+.clopt pre{font-size:11.5px;line-height:1.4}
+.r6{grid-template-columns:minmax(0,1fr) 300px!important;grid-template-rows:auto minmax(0,1fr);gap:10px 12px!important}
+.r6 .left6{display:contents}
+.r6 .cards6{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.r6 .fb6{grid-column:1;align-self:stretch}
+.r6 .launch{grid-column:2;padding:8px 11px;gap:4px;overflow:auto}
+.r6 .lrows{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}
+.r6 .lrows li{font-size:11.5px;grid-template-columns:18px 1fr auto}
+.r6 .take{display:none}
+.c6b button{font-size:11.5px!important;padding:3px 4px!important;min-width:0}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the lesson</a>
+<nav aria-label="Modules">
+  <div class="brand"><span class="tile big" style="--g:#2563eb" aria-hidden="true"><span class="emo">🛠️</span></span><b>Build It Right</b></div>
+  <p class="story">You are the newest developer at <b>Northgate Labs</b>, building <b>Commons</b>, a campus events app. Six features need secure code before launch.</p>
+  <ol class="mods" id="mods"></ol>
+  <div class="navfoot">
+    <a href="https://jjirik77.github.io/#disc/d-cyber">← Teaching Library</a>
+    <button class="linkbtn" id="resetAll" type="button">Start over</button>
+    <p>Northgate Labs and Commons are fictional. Education Pathway National Center (EPNC) · CC BY-NC-SA 4.0</p></div>
+</nav>
+<main id="main" tabindex="-1"></main>
+<script>
+/* ===== Ship It Safely: shared framework ===== */
+const MODULES = [];
+const STORE = 'build-it-right-v1';
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ST = (() => { try { return JSON.parse(localStorage.getItem(STORE)) || null; } catch (e) { return null; } })() || { cur: 'm1', done: {}, data: {} };
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(ST)); } catch (e) {} };
+let LEAVE = [], KEY = null, CURMOD = null;
+
+const CHECK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4"><path d="M5 12l5 5 9-10"/></svg>';
+const ring = (p, done) => `<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="12.5" fill="${done ? '#0f766e' : 'none'}" stroke="#e2e8f0" stroke-width="3"/>${!done && p ? `<circle cx="15" cy="15" r="12.5" fill="none" stroke="#0f766e" stroke-width="3" stroke-dasharray="${78.5 * p} 78.5" transform="rotate(-90 15 15)" stroke-linecap="round"/>` : ''}</svg>`;
+const doneList = m => ST.done[m.id] || [];
+const progress = m => doneList(m).length / m.tasks.length;
+
+function drawNav() {
+  document.getElementById('mods').innerHTML = MODULES.map((m, i) => {
+    const p = progress(m), done = p >= 1, cur = m.id === ST.cur;
+    return `<li><a class="mod ${cur ? 'cur' : ''} ${done ? 'done' : ''}" href="#${m.id}" data-go="${m.id}" ${cur ? 'aria-current="page"' : ''}>
+      <span class="tile" style="--g:${m.g}" aria-hidden="true"><span class="emo">${m.emo}</span>${done ? '<span class="tdone">✓</span>' : ''}</span>
+      <span>${m.title}<small>${m.concept}</small></span>${done ? '<span class="vh"> (done)</span>' : ''}</a></li>`;
+  }).join('');
+}
+
+function paint() {
+  const m = CURMOD; if (!m) return;
+  const d = doneList(m); let nowSet = false;
+  document.querySelectorAll('#steps li').forEach(li => {
+    const ok = d.includes(li.dataset.k);
+    li.classList.toggle('done', ok);
+    li.querySelector('.ck').innerHTML = ok ? CHECK : '';
+    const now = !ok && !nowSet; li.classList.toggle('now', now); if (now) nowSet = true;
+  });
+  const all = d.length >= m.tasks.length;
+  const nx = document.getElementById('next'), last = MODULES.indexOf(m) === MODULES.length - 1;
+  if (last) { nx.style.visibility = 'hidden'; }
+  else { nx.className = 'btn ' + (all ? 'primary' : 'ghost'); nx.textContent = all ? 'Continue →' : 'Skip ahead →'; }
+  drawNav();
+}
+
+function mark(k) {
+  const m = CURMOD, d = ST.done[m.id] = ST.done[m.id] || [];
+  if (d.includes(k)) return;
+  d.push(k); save(); paint();
+}
+
+function show(id, focus) {
+  LEAVE.forEach(f => { try { f(); } catch (e) {} }); LEAVE = []; KEY = null;
+  const m = MODULES.find(x => x.id === id) || MODULES[0]; CURMOD = m; ST.cur = m.id; save();
+  const i = MODULES.indexOf(m);
+  const main = document.getElementById('main');
+  main.innerHTML = `
+  <header class="top">
+    <div class="ticket"><span class="tile big" style="--g:${m.g}" aria-hidden="true"><span class="emo">${m.emo}</span></span>
+      <div><h1>${m.heading}</h1><div class="from">${m.concept}</div></div></div>
+  </header>
+  <div class="body">
+    <div class="col">
+      <div class="memo"><div class="who"><span class="avatar" aria-hidden="true">${m.memo[0]}</span>${m.memo[1]}</div><p>${m.memo[2]}</p></div>
+      <div class="analogy"><b>The office analogy</b><p>${m.analogy}</p></div>
+      <div class="steps"><h2>Your tasks</h2><ol id="steps">${m.tasks.map(([k, h]) => `<li data-k="${k}"><span class="ck" aria-hidden="true"></span><span>${h}</span></li>`).join('')}</ol>
+        ${m.hint ? `<p class="hint">${m.hint}</p>` : ''}</div>
+    </div>
+    <section class="lab" aria-label="${esc(m.labLabel)}">${m.lab}</section>
+  </div>
+  <footer class="foot">
+    <button class="btn ghost" id="prev" ${i === 0 ? 'disabled style="visibility:hidden"' : ''}>← ${i > 0 ? MODULES[i - 1].title : ''}</button>
+    <div class="dots" aria-hidden="true">${MODULES.map((x, j) => `<span class="dot ${j <= i ? 'on' : ''}"></span>`).join('')}</div>
+    <button class="btn" id="next"></button>
+  </footer>`;
+  document.getElementById('prev').onclick = () => show(MODULES[i - 1].id, true);
+  document.getElementById('next').onclick = () => { if (i < MODULES.length - 1) show(MODULES[i + 1].id, true); };
+  main.querySelectorAll('[data-fill]').forEach(c => {
+    c.tabIndex = 0; c.title = 'Click to fill in'; c.setAttribute('role', 'button');
+    const f = () => { const o = JSON.parse(c.dataset.fill); let first = null;
+      for (const [id, v] of Object.entries(o)) { const el = document.getElementById(id); if (!el) continue; el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); first = first || el; }
+      if (first) first.focus(); };
+    c.onclick = f; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } };
+  });
+  m.init(API);
+  paint();
+  if (focus) { main.focus({ preventScroll: true }); }
+  if (location.hash !== '#' + m.id) history.replaceState(null, '', '#' + m.id);
+}
+
+const API = {
+  $: id => document.getElementById(id),
+  mark, has: k => doneList(CURMOD).includes(k),
+  onKey: f => { KEY = f; },
+  onLeave: f => LEAVE.push(f),
+  data: (k, v) => { if (v === undefined) return ST.data[k]; ST.data[k] = v; save(); },
+  allDone: () => MODULES.every(m => progress(m) >= 1),
+  modules: () => MODULES, progress,
+};
+
+/* Animated walkthrough player shared by the anatomy labs.
+   steps: [{cap, ...}], draw(i, fresh), durations via dur(step). */
+function Player(api, { steps, draw, dur, ids }) {
+  const $ = api.$; let cur = -1, playing = false, timer = null;
+  const P = { steps, get cur() { return cur; } };
+  const spd = () => +$(ids.spd).value;
+  function btns() {
+    const n = steps.length;
+    $(ids.back).disabled = cur <= 0; $(ids.next).disabled = cur >= n - 1; $(ids.end).disabled = cur >= n - 1;
+    $(ids.play).innerHTML = playing ? '❚❚ Pause' : (cur >= n - 1 ? '↻ Replay' : '▶ Play');
+    $(ids.play).setAttribute('aria-label', playing ? 'Pause' : 'Play');
+  }
+  function go(i, fresh) { cur = i; draw(i, fresh, spd()); btns(); }
+  function tick() { if (!playing) return; if (cur >= steps.length - 1) { playing = false; btns(); return; }
+    go(cur + 1, true); timer = setTimeout(tick, dur(steps[cur]) / spd()); }
+  P.play = () => { if (cur >= steps.length - 1) cur = -1; playing = true; clearTimeout(timer); tick(); };
+  P.pause = () => { playing = false; clearTimeout(timer); btns(); };
+  P.next = () => { P.pause(); if (cur < steps.length - 1) go(cur + 1, true); };
+  P.back = () => { P.pause(); if (cur > 0) go(cur - 1, false); };
+  P.end = () => { P.pause(); go(steps.length - 1, false); };
+  P.restart = () => { P.pause(); cur = -1; P.play(); };
+  P.stop = () => { playing = false; clearTimeout(timer); };
+  return P;
+}
+function wirePlayer(api, ids, getP) {
+  const $ = api.$;
+  $(ids.play).onclick = () => { const P = getP(); if (!P) return; P.playing ? P.pause() : ($(ids.play).textContent.includes('Pause') ? P.pause() : P.play()); };
+  $(ids.next).onclick = () => getP() && getP().next();
+  $(ids.back).onclick = () => getP() && getP().back();
+  $(ids.end).onclick = () => getP() && getP().end();
+  $(ids.restart).onclick = () => getP() && getP().restart();
+  api.onKey(e => { const P = getP(); if (!P) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); P.next(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); P.back(); }
+    else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); $(ids.play).click(); } });
+  api.onLeave(() => { const P = getP(); if (P) P.stop(); });
+}
+function controlsHTML(pfx, idleCap) {
+  return `<div class="ctrl">
+    <button class="ib" id="${pfx}R" aria-label="Restart" title="Restart" disabled><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+    <button class="ib" id="${pfx}B" aria-label="Previous step" title="Previous step (←)" disabled><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button class="ib play" id="${pfx}P" aria-label="Play" disabled>▶ Play</button>
+    <button class="ib" id="${pfx}N" aria-label="Next step" title="Next step (→)" disabled><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button class="ib" id="${pfx}E" aria-label="Skip to the result" title="Skip to the result" disabled><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l7 6-7 6M17 6v12"/></svg></button>
+    <select id="${pfx}S" aria-label="Speed"><option value="0.6">Slow</option><option value="1" selected>Normal</option><option value="1.8">Fast</option></select>
+    <div class="cap" id="${pfx}C" aria-live="polite"><span>${idleCap}</span></div>
+  </div>`;
+}
+const pids = p => ({ restart: p + 'R', back: p + 'B', play: p + 'P', next: p + 'N', end: p + 'E', spd: p + 'S', cap: p + 'C' });
+function packet(el, label, cls, ms) {
+  if (REDUCE || !el) return; el.textContent = label; el.className = 'pk ' + (cls || ''); void el.offsetWidth;
+  el.style.setProperty('--d', Math.round(ms) + 'ms'); el.classList.add('go');
+}
+function setCap(api, p, i, n, html) { api.$(p + 'C').innerHTML = i >= 0 ? `<span class="n">${i + 1}/${n}</span><span>${html}</span>` : `<span>${html}</span>`; }
+function enableCtl(api, p, on) { ['R', 'P'].forEach(x => api.$(p + x).disabled = !on); }
+
+/* Print a report. Some embedded previews block window.print(); if no print dialog opens,
+   offer the report as a download that prints itself. */
+function printReport(btn, el) {
+  let opened = false; const f = () => { opened = true; };
+  window.addEventListener('beforeprint', f, { once: true });
+  try { window.print(); } catch (e) {}
+  setTimeout(() => {
+    window.removeEventListener('beforeprint', f); if (opened) return;
+    const old = document.querySelector('.pblock'); if (old) old.remove();
+    const css = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
+    const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(document.title)}: report</title><style>${css}
+      html,body{height:auto}body{display:block;overflow:visible;background:#fff;padding:24px;max-width:780px;margin:0 auto}.go,.fb,label.fl,.pblock{display:none!important}</style></head>
+      <body>${el.outerHTML}<script>window.onload=()=>print()<\/script></body></html>`;
+    const url = URL.createObjectURL(new Blob([doc], { type: 'text/html' }));
+    btn.insertAdjacentHTML('afterend', `<p class="minor pblock">This window blocks printing. <a href="${url}" download="report.html">Download the report</a>, open it, and print or save it as a PDF from there.</p>`);
+    const a = document.querySelector('.pblock a');
+    a.onclick = async e => {
+      const cl = window.claude, dl = cl && cl.use ? await cl.use('downloads').catch(() => null) : null;
+      if (!dl) return;
+      e.preventDefault();
+      try { await dl.save({ filename: 'report.html', data: doc }); } catch (err) { if (err && err.code !== 'declined') a.textContent = 'Download unavailable here'; }
+    };
+  }, 500);
+}
+
+function boot() {
+  document.addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || !KEY) return; KEY(e); });
+  document.getElementById('mods').addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); show(a.dataset.go, true); });
+  document.getElementById('resetAll').onclick = () => { if (confirm('Start over? This clears your progress in this browser.')) { ST = { cur: 'm1', done: {}, data: {} }; save(); show('m1', true); } };
+  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== ST.cur && MODULES.some(m => m.id === id)) show(id, true); });
+  const h = location.hash.slice(1);
+  show(MODULES.some(m => m.id === h) ? h : ST.cur);
+}
+
+/* ===== Build It Right: code lab (write code or choose lines, then run real tests) ===== */
+const WORKER_SRC = `onmessage = e => {
+  const { code, fn, tests } = e.data; let out;
+  try {
+    const f = new Function(code + '\\n;return typeof ' + fn + ' === "function" ? ' + fn + ' : null;')();
+    if (!f) throw new Error('I could not find a function named ' + fn + '.');
+    out = tests.map(a => { try { return { v: f(...a) }; } catch (err) { return { err: String(err && err.message || err) }; } });
+  } catch (err) { out = { fatal: String(err && err.message || err) }; }
+  postMessage(out);
+};`;
+function runInWorker(code, fn, tests, ms = 3000) {
+  return new Promise(res => {
+    let w;
+    try { w = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' }))); }
+    catch (e) { // fallback: run on the page (no timeout)
+      try { const f = new Function(code + '\n;return typeof ' + fn + ' === "function" ? ' + fn + ' : null;')();
+        if (!f) return res({ fatal: 'I could not find a function named ' + fn + '.' });
+        return res(tests.map(a => { try { return { v: f(...a) }; } catch (err) { return { err: String(err.message || err) }; } }));
+      } catch (err) { return res({ fatal: String(err.message || err) }); }
+    }
+    const t = setTimeout(() => { w.terminate(); res({ fatal: 'Your code took too long to finish. Is there a loop that never ends?' }); }, ms);
+    w.onmessage = e => { clearTimeout(t); w.terminate(); res(e.data); };
+    w.onerror = e => { clearTimeout(t); w.terminate(); res({ fatal: e.message || 'Your code has an error.' }); e.preventDefault && e.preventDefault(); };
+    w.postMessage({ code, fn, tests: tests.map(x => x.args) });
+  });
+}
+function codeLabHTML(p, title) {
+  return `<div class="clab">
+    <div class="clhead"><b>${title}</b>
+      <div class="seg sm" role="radiogroup" aria-label="How to answer" id="${p}mode"><button role="radio" data-m="write" aria-checked="true">Write code</button><button role="radio" data-m="choose" aria-checked="false">Choose lines</button></div>
+      <button class="go" id="${p}run">▶ Run tests</button></div>
+    <textarea id="${p}ta" class="code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Your code"></textarea>
+    <div id="${p}opts" class="clopts" role="radiogroup" aria-label="Choose the right code" hidden></div>
+    <div class="lanes" id="${p}lanes" hidden></div>
+    <div class="clres"><table><thead><tr><th>test</th><th>should</th><th>your code</th><th></th></tr></thead><tbody id="${p}res"><tr><td colspan="4" class="wait">Select Run tests to try your code.</td></tr></tbody></table>
+      <div class="clsum" id="${p}sum" aria-live="polite"></div></div>
+  </div>`;
+}
+/* cfg: { fn, starter, prelude, tests:[{name,args,expect}], fmt(v), choices:[code], onResult(pass, results) } */
+function codeLab(api, p, cfg) {
+  const $ = api.$, fmt = cfg.fmt || (v => JSON.stringify(v));
+  let mode = api.data(p + 'mode') || 'write', pick = api.data(p + 'pick');
+  $(p + 'ta').value = api.data(p + 'code') || cfg.starter;
+  $(p + 'ta').addEventListener('input', () => api.data(p + 'code', $(p + 'ta').value));
+  function drawOpts() {
+    $(p + 'opts').innerHTML = cfg.choices.map((c, i) => `<button role="radio" class="clopt" data-i="${i}" aria-checked="${pick === i}"><span class="ol">${String.fromCharCode(65 + i)}</span><pre>${esc(c)}</pre></button>`).join('');
+  }
+  function setMode(m) { mode = m; api.data(p + 'mode', m);
+    $(p + 'mode').querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b.dataset.m === m));
+    $(p + 'ta').hidden = m !== 'write'; $(p + 'opts').hidden = m !== 'choose'; if (m === 'choose') drawOpts(); }
+  $(p + 'mode').onclick = e => { const b = e.target.closest('[data-m]'); if (b) setMode(b.dataset.m); };
+  $(p + 'opts').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; pick = +b.dataset.i; api.data(p + 'pick', pick); drawOpts(); $(p + 'opts').querySelector(`[data-i="${pick}"]`).focus(); };
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  async function run(codeOverride) {
+    const code = codeOverride || (mode === 'write' ? $(p + 'ta').value : (pick == null ? null : cfg.choices[pick]));
+    if (code == null) { $(p + 'sum').innerHTML = '<span class="no">Pick one of the options first.</span>'; return null; }
+    $(p + 'run').disabled = true;
+    const r = await runInWorker((cfg.prelude || '') + '\n' + code, cfg.fn, cfg.tests);
+    $(p + 'run').disabled = false;
+    if (r.fatal) { $(p + 'res').innerHTML = `<tr><td colspan="4" class="fatal">⚠ ${esc(r.fatal)}</td></tr>`; $(p + 'sum').innerHTML = '<span class="no">Fix the error and run the tests again.</span>'; cfg.onResult && cfg.onResult(false, null); return false; }
+    const rows = cfg.tests.map((t, i) => { const g = r[i], ok = !g.err && same(g.v, t.expect);
+      return { t, ok, got: g.err ? 'error: ' + g.err : fmt(g.v) }; });
+    if (cfg.lanes) {
+      const lane = v => rows.map((x, i) => [x, i]).filter(([x]) => (x.got === fmt(v))).map(([x, i]) => `<div class="guest ${x.ok ? 'pass' : 'fail'}" style="${REDUCE ? '' : `animation-delay:${i * 160}ms`}"><span>${x.t.name}</span><b>${x.ok ? '✓' : '✗ should be ' + (x.t.expect ? cfg.lanes[0] : cfg.lanes[1]).toLowerCase()}</b></div>`).join('');
+      const errs = rows.filter(x => x.got.startsWith('error')).map(x => `<div class="guest fail"><span>${x.t.name}</span><b>✗ ${esc(x.got)}</b></div>`).join('');
+      $(p + 'lanes').innerHTML = `<div class="lane in"><h4>🚪 ${cfg.lanes[0]}</h4>${lane(true)}</div><div class="lane out"><h4>⛔ ${cfg.lanes[1]}</h4>${lane(false)}${errs}</div>`;
+    }
+    $(p + 'res').innerHTML = rows.map((x, i) => `<tr class="${x.ok ? 'pass' : 'fail'}" style="${REDUCE ? '' : `animation-delay:${i * 140}ms`}"><td>${x.t.name}</td><td>${fmt(x.t.expect)}</td><td>${esc(x.got)}</td><td class="mk">${x.ok ? '✓' : '✗'}</td></tr>`).join('');
+    const n = rows.filter(x => x.ok).length, all = n === rows.length;
+    $(p + 'sum').innerHTML = all ? `<span class="ok">✓ All ${n} tests pass.</span> ${cfg.passMsg || ''}` : `<span class="no">${n} of ${rows.length} tests pass.</span> ${cfg.failHint ? cfg.failHint(rows.filter(x => !x.ok).map(x => x.t)) : 'Read the failing rows, change your code, and run the tests again.'}`;
+    cfg.onResult && cfg.onResult(all, rows);
+    return all;
+  }
+  if (cfg.lanes) { $(p + 'lanes').hidden = false; document.querySelector('#' + p + 'res').closest('table').hidden = true;
+    $(p + 'lanes').innerHTML = `<div class="lane in"><h4>🚪 ${cfg.lanes[0]}</h4><span class="wait">Run the tests to send guests to the door.</span></div><div class="lane out"><h4>⛔ ${cfg.lanes[1]}</h4></div>`; }
+  $(p + 'run').onclick = () => run();
+  setMode(mode);
+  return { run, reset: () => { $(p + 'ta').value = cfg.starter; api.data(p + 'code', null); } };
+}
+
+/* ===== Module 1: The blueprint (secure coding principles) ===== */
+MODULES.push({
+  id: 'm1', emo: '🧱', g: '#ea580c', title: 'The blueprint', concept: 'Secure coding principles',
+  heading: 'The blueprint: six rules every feature follows',
+  memo: ['ST', 'Sam T., senior developer', '"Welcome to the team! In December 2021, one bug in a logging library called Log4j put millions of apps at risk overnight. Before you write any Commons code, learn the six rules we build by. Match each snippet from our old code to the rule it breaks."'],
+  analogy: 'Builders follow <em>building codes</em>: fire doors, locks, wiring rules. Nobody skips them because "it probably won\'t burn." Secure coding principles are the building codes for software.',
+  tasks: [
+    ['sort', 'Match all six code snippets to the rule each one breaks.'],
+    ['quiz', 'Answer Sam\'s question about Log4j.'],
+  ],
+  hint: 'Select a snippet, then select a rule. Or drag it.',
+  labLabel: 'Principle sorter',
+  lab: `<div class="labhead"><b>Which rule does each snippet break?</b><span class="small" id="b1count">0 of 6 matched</span></div>
+    <div class="b1">
+      <div class="b1cards" id="b1cards" role="list" aria-label="Code snippets"></div>
+      <div class="b1bins" id="b1bins"></div>
+      <div class="m1why" id="b1why" aria-live="polite"><span class="wait">Select a snippet to start.</span></div>
+      <div class="m1q" id="b1q" hidden></div>
+    </div>`,
+  init(API) {
+    const $ = API.$;
+    const BINS = [
+      { k: 'LP', e: '🔒', name: 'Least privilege', sub: 'only the access the job needs' },
+      { k: 'SD', e: '🚪', name: 'Secure defaults', sub: 'safe out of the box' },
+      { k: 'NT', e: '🛂', name: 'Never trust input', sub: 'check everything from outside' },
+      { k: 'FS', e: '🚨', name: 'Fail securely', sub: 'errors lock, not unlock' },
+      { k: 'DD', e: '🧅', name: 'Defense in depth', sub: 'more than one layer' },
+      { k: 'UP', e: '📦', name: 'Keep parts current', sub: 'update libraries fast' },
+    ];
+    const CARDS = [
+      { id: 1, c: 'db.connect({ user: "root" })\n// the events page only reads events', a: 'LP', why: '"root" can delete everything. A page that only reads events needs a read-only account.' },
+      { id: 2, c: 'createAdmin("admin", "123456")', a: 'SD', why: 'A default password ships the same key to everyone. In 2025, a "123456" admin login exposed about 64 million McDonald\'s job-application chats.' },
+      { id: 3, c: 'const age = url.searchParams.get("age")\nsaveAge(age) // used as-is', a: 'NT', why: 'Anything in a URL can be typed by anyone. Check its type, range and format first.' },
+      { id: 4, c: 'try { ok = checkLogin(u, p) }\ncatch { ok = true }', a: 'FS', why: 'If the check crashes, this code lets the person in. Errors should lock the door.' },
+      { id: 5, c: '// The firewall stops attacks,\n// so we skip checking input.', a: 'DD', why: 'One layer always fails eventually. Firewalls, validation and encoding each catch what the others miss.' },
+      { id: 6, c: '"log4j-core": "2.14.1"\n// last updated 2021', a: 'UP', why: 'Version 2.14.1 has the Log4j flaw. Patched versions came out within days; apps that updated were safe.' },
+    ];
+    const placed = API.data('b1placed') || {};
+    let sel = null, dragId = null;
+    function draw() {
+      $('b1cards').innerHTML = CARDS.filter(c => !placed[c.id]).map(c =>
+        `<button class="b1card ${sel === c.id ? 'sel' : ''}" data-id="${c.id}" draggable="true" role="listitem" aria-pressed="${sel === c.id}"><pre>${esc(c.c)}</pre></button>`).join('') ||
+        '<p class="m1done">All six snippets are matched.</p>';
+      $('b1bins').innerHTML = BINS.map(b => `<button class="b1bin ${sel ? 'ready' : ''}" data-bin="${b.k}" aria-label="Rule: ${b.name}">
+          <span class="bh"><span class="emo">${b.e}</span><span><b>${b.name}</b><small>${b.sub}</small></span></span>
+          ${CARDS.filter(c => placed[c.id] === b.k).map(c => `<span class="b1in" data-in="${c.id}">✓ matched</span>`).join('')}</button>`).join('');
+      const n = Object.keys(placed).length; $('b1count').textContent = `${n} of 6 matched`;
+      if (n === 6) { API.mark('sort'); quiz(); }
+    }
+    function drop(id, bin) {
+      const c = CARDS.find(x => x.id === id); if (!c) return;
+      const B = BINS.find(b => b.k === bin);
+      if (c.a === bin) {
+        placed[id] = bin; API.data('b1placed', placed); sel = null; draw();
+        const el = document.querySelector(`[data-in="${id}"]`); if (el && !REDUCE) el.classList.add('pop');
+        $('b1why').innerHTML = `<span class="ok">✓ ${B.name}.</span> ${c.why}`;
+      } else {
+        const card = document.querySelector(`.b1card[data-id="${id}"]`); if (card && !REDUCE) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+        $('b1why').innerHTML = `<span class="no">Not ${B.name.toLowerCase()}.</span> Read the snippet again: what could go wrong, and which rule would have stopped it?`;
+      }
+    }
+    function quiz() {
+      const q = $('b1q'); if (!q.hidden) return; q.hidden = false;
+      const OPTS = [
+        ['Know which libraries the app uses, and update them as soon as a fix is out.', true, 'Right. The Log4j fix came out within days. Teams that knew where Log4j was hiding in their apps patched fast; others took months to even find it.'],
+        ['Write your own logging code instead of using libraries.', false, 'Home-made code has bugs too, and nobody else is checking it. Use trusted libraries, and keep them current.'],
+        ['Turn off logging so attackers cannot use it.', false, 'Logs are how you spot attacks. Keep them, and keep the library up to date.'],
+      ];
+      q.innerHTML = `<p class="qq"><b>Sam asks:</b> When the Log4j flaw was announced, what protected apps the most?</p>
+        <div class="opts">${OPTS.map((o, i) => `<button class="opt" data-o="${i}">${o[0]}</button>`).join('')}</div><p class="why" id="b1qw" aria-live="polite"></p>`;
+      q.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+        const o = OPTS[+b.dataset.o]; q.querySelectorAll('.opt').forEach(x => x.classList.remove('right', 'wrong'));
+        b.classList.add(o[1] ? 'right' : 'wrong'); $('b1qw').innerHTML = o[2]; if (o[1]) API.mark('quiz');
+      });
+      if (API.has('quiz')) { q.querySelector('[data-o="0"]').classList.add('right'); $('b1qw').innerHTML = OPTS[0][2]; }
+    }
+    $('b1cards').addEventListener('click', e => { const b = e.target.closest('.b1card'); if (!b) return; sel = sel === +b.dataset.id ? null : +b.dataset.id; draw();
+      if (sel) { $('b1why').innerHTML = 'Now select the rule this snippet breaks.'; const nb = document.querySelector(`.b1card[data-id="${sel}"]`); nb && nb.focus(); } });
+    $('b1bins').addEventListener('click', e => { const b = e.target.closest('.b1bin'); if (!b || !sel) return; drop(sel, b.dataset.bin); });
+    $('b1cards').addEventListener('dragstart', e => { const b = e.target.closest('.b1card'); if (b) { dragId = +b.dataset.id; e.dataTransfer.setData('text/plain', b.dataset.id); } });
+    $('b1bins').addEventListener('dragover', e => { const b = e.target.closest('.b1bin'); if (b) { e.preventDefault(); b.classList.add('over'); } });
+    $('b1bins').addEventListener('dragleave', e => { const b = e.target.closest('.b1bin'); b && b.classList.remove('over'); });
+    $('b1bins').addEventListener('drop', e => { const b = e.target.closest('.b1bin'); if (!b) return; e.preventDefault(); b.classList.remove('over'); drop(dragId, b.dataset.bin); });
+    draw();
+  }
+});
+
+/* ===== Module 2: The master key (secrets, defaults, password rules) ===== */
+MODULES.push({
+  id: 'm2', emo: '🔑', g: '#ca8a04', title: 'The master key', concept: 'Secrets and secure defaults',
+  heading: 'The master key: passwords left in the code',
+  memo: ['ST', 'Sam T., senior developer', '"Our config file has passwords typed right into the code, and the sign-up page still uses a 2010-style password rule. Find the secrets, get them out of the code, then bring the password rule up to today\'s NIST standard."'],
+  analogy: 'Writing a password into your code is like <em>taping the master key to the front door</em>: everyone who sees the door gets the key. Keys belong in a locked key cabinet (the server\'s settings), and the code only says which hook to take them from.',
+  tasks: [
+    ['leak', 'Push the config file and watch what the scanner bot finds.'],
+    ['flag', 'Click the three lines that should never be in code, then move them out.'],
+    ['clean', 'Push again and confirm the bot finds nothing.'],
+    ['rule', 'In <b>Password rule</b>, make all eight tests pass.'],
+  ],
+  hint: 'A secret is anything that lets someone in or costs money: passwords, keys, tokens.',
+  labLabel: 'Secrets and password rule labs',
+  lab: `<div class="labhead"><div class="tabs" role="tablist">
+        <button role="tab" id="k2tA" aria-selected="true">Secrets in code</button>
+        <button role="tab" id="k2tB" aria-selected="false">Password rule</button></div></div>
+    <div class="tabpane" id="k2paneA">
+      ${controlsHTML('k2', 'Select <b>&nbsp;Push to public repo&nbsp;</b> to share the code, like many student and startup projects do.')}
+      <div class="k2">
+        <div class="box" id="k2s1"><div class="lbl"><span class="num">1</span>config.js <small>click a line to flag it</small></div>
+          <ol class="codev" id="k2code"></ol>
+          <div class="fb"><button class="go" id="k2push">Push to public repo</button><button class="go alt" id="k2fix" disabled>Move flagged secrets to server settings</button></div>
+          <p class="minor" id="k2msg" aria-live="polite"></p></div>
+        <div class="k2flow">
+          <div class="box" id="k2s2"><div class="lbl"><span class="num">2</span>Public repository</div><div id="k2repo" class="mini2"><span class="wait">Nothing pushed yet.</span></div></div>
+          <div class="cv"><span class="pk" id="k2k1"></span></div>
+          <div class="box" id="k2s3"><div class="lbl"><span class="num">3</span>Scanner bot <small>looks for anything key-shaped</small></div><div id="k2bot" class="mini2"><span class="wait">Waiting.</span></div></div>
+          <div class="cv"><span class="pk" id="k2k2"></span></div>
+          <div class="box" id="k2s4"><div class="lbl"><span class="num">4</span>Result</div><div id="k2out" class="mini2"><span class="wait">No result yet.</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="tabpane" id="k2paneB" hidden>
+      <div class="rules"><b>NIST password rules (SP 800-63B-4, 2025)</b> for a password used on its own:
+        <span>✓ at least <b>15</b> characters</span><span>✓ reject common or leaked passwords (a <b>blocklist</b>)</span><span>✗ no "must include a symbol" rules</span><span>✓ allow long passphrases</span></div>
+      ${codeLabHTML('k2c', 'isAllowed(pw): should Commons accept this new password?')}
+    </div>`,
+  init(API) {
+    const $ = API.$;
+    // ---------- tab A: secrets ----------
+    const LINES = [
+      { c: '// config.js: settings for the Commons server' },
+      { c: 'const DB_HOST = "db.internal.northgate.example";', no: 'A server name is not a secret by itself. The password is what lets someone in.' },
+      { c: 'const DB_PASSWORD = "Northgate2026!";', s: 'database password', fix: 'const DB_PASSWORD = process.env.DB_PASSWORD;' },
+      { c: 'const MAPS_API_KEY = "AIzaSyD-FAKE-9f2kQ7xLm";', s: 'maps API key (billed per use)', fix: 'const MAPS_API_KEY = process.env.MAPS_API_KEY;' },
+      { c: 'const ADMIN = { user: "admin", password: "123456" };', s: 'default admin login', fix: 'const ADMIN = null; // first admin sets a password at setup' },
+      { c: 'const PAGE_SIZE = 20; // events per page', no: 'Anyone can know how many events fit on a page. Not a secret.' },
+    ];
+    const flags = new Set(API.data('k2flags') || []); let fixed = !!API.data('k2fixed'), P = null;
+    function drawCode() {
+      $('k2code').innerHTML = LINES.map((l, i) => { const f = flags.has(i), sec = !!l.s;
+        const txt = fixed && sec ? l.fix : l.c;
+        return `<li><button class="cline ${f ? 'flag' : ''} ${fixed && sec ? 'fixed' : ''}" data-i="${i}" ${fixed || i === 0 ? 'disabled' : ''} aria-pressed="${f}"><span class="ln">${i + 1}</span><code>${esc(txt)}</code></button></li>`; }).join('');
+      $('k2fix').disabled = fixed || flags.size < 3;
+    }
+    $('k2code').addEventListener('click', e => { const b = e.target.closest('.cline'); if (!b || fixed) return; const i = +b.dataset.i, l = LINES[i];
+      if (l.s) { flags.has(i) ? flags.delete(i) : flags.add(i); API.data('k2flags', [...flags]); $('k2msg').innerHTML = flags.has(i) ? `<span class="ok">✓ Flagged:</span> ${l.s}.` : ''; }
+      else $('k2msg').innerHTML = `<span class="no">Not that one.</span> ${l.no || ''}`;
+      if (flags.size === 3) { API.mark('flag'); $('k2msg').innerHTML += ' All three found. Now move them out of the code.'; }
+      drawCode(); const nb = document.querySelector(`.cline[data-i="${i}"]`); nb && nb.focus(); });
+    $('k2fix').onclick = () => { fixed = true; API.data('k2fixed', true); drawCode(); idle();
+      $('k2msg').innerHTML = '<span class="ok">✓ Moved.</span> The code now only names each secret. The real values live in the server\'s settings, which are never pushed. And because the old values were already public, real teams would also <b>change</b> (rotate) them.';
+      setCap(API, 'k2', -1, 0, 'Secrets moved. Select <b>&nbsp;Push to public repo&nbsp;</b> again.'); };
+    const STEPS = () => [
+      { k: 'push', cap: 'You push config.js to a public code repository so classmates or employers can see your work.' },
+      { k: 'scan', cap: 'Automated bots constantly read new public code, looking for anything shaped like a password or key. They often find one within minutes.' },
+      { k: 'found', cap: fixed ? 'The bot reads every line and finds only names like <code>process.env.DB_PASSWORD</code>. No values to steal.' : 'The bot finds <b>three secrets</b>, in plain sight.' },
+      { k: 'result', cap: fixed ? '<b>Safe to share.</b> The code works the same, but the keys never leave the server.' : 'Attackers can now log in to the database, run up charges on the maps key, and sign in as admin. Deleting the file later does not help: the repository history keeps every old version.' },
+    ];
+    function draw(i, fresh, spd) {
+      const st = P.steps[i], lv = i;
+      setCap(API, 'k2', i, P.steps.length, st.cap);
+      ['k2s1', 'k2s2', 'k2s3', 'k2s4'].forEach(x => $(x).classList.remove('on', 'bad'));
+      $(['k2s2', 'k2s3', 'k2s3', 'k2s4'][i]).classList.add('on'); if (!P.fixed && lv >= 2) $(['k2s2', 'k2s3', 'k2s3', 'k2s4'][i]).classList.add('bad');
+      $('k2repo').innerHTML = `<div class="file ${fresh && lv === 0 ? 'pop' : ''}">📄 config.js <small>public · anyone can read</small></div>`;
+      const sec = LINES.filter(l => l.s);
+      $('k2bot').innerHTML = lv >= 1 ? (lv >= 2 ? (P.fixed ? '<div class="botok">0 matches</div>' : sec.map((l, j) => `<div class="hit ${fresh && lv === 2 ? 'pop' : ''}" style="${fresh && lv === 2 && !REDUCE ? `animation-delay:${j * 250 / spd}ms` : ''}">🔎 ${l.s}</div>`).join('')) : '<div class="scanbar"><span></span></div><small>reading every line…</small>') : '<span class="wait">Waiting.</span>';
+      $('k2out').innerHTML = lv >= 3 ? `<div class="out ${P.fixed ? 'ok' : 'bad'}">${P.fixed ? '✓ Nothing leaked' : '✗ 3 secrets leaked'}</div>` : '<span class="wait">No result yet.</span>';
+      if (fresh && lv === 0) packet($('k2k1'), 'git push', '', 900 / spd);
+      if (fresh && lv === 3) packet($('k2k2'), P.fixed ? 'nothing' : 'keys!', P.fixed ? 'good' : 'bad', 900 / spd);
+      if (lv === 3) API.mark(P.fixed ? 'clean' : 'leak');
+    }
+    const dur = st => ({ push: 2200, scan: 2600, found: 2800, result: 3600 })[st.k];
+    wirePlayer(API, pids('k2'), () => P);
+    function idle() { if (P) P.stop(); P = null; enableCtl(API, 'k2', false); ['k2B', 'k2N', 'k2E'].forEach(x => $(x).disabled = true); $('k2P').innerHTML = '▶ Play';
+      ['k2s1', 'k2s2', 'k2s3', 'k2s4'].forEach(x => $(x).classList.remove('on', 'bad'));
+      $('k2repo').innerHTML = '<span class="wait">Nothing pushed yet.</span>'; $('k2bot').innerHTML = '<span class="wait">Waiting.</span>'; $('k2out').innerHTML = '<span class="wait">No result yet.</span>'; }
+    $('k2push').onclick = () => { if (P) P.stop(); const steps = STEPS(); P = Player(API, { steps, draw, dur, ids: pids('k2') }); P.fixed = fixed; enableCtl(API, 'k2', true); P.play(); };
+    drawCode(); idle();
+    if (fixed) $('k2msg').innerHTML = '<span class="ok">✓ Secrets moved to server settings.</span>';
+    // ---------- tab B: password rule ----------
+    const BL = ['password', 'password1', 'password1!', 'password123', '123456', '12345678', '123456789', '123456789012345', 'qwerty', 'qwertyuiop', 'iloveyou', 'letmein', 'welcome1', 'summer2026!', 'northgate', 'northgatecommons', 'commons', 'commons2026'];
+    codeLab(API, 'k2c', {
+      fn: 'isAllowed',
+      prelude: `const BLOCKLIST = ${JSON.stringify(BL)}; // common, leaked and Commons-specific passwords (lowercase)`,
+      starter: `// BLOCKLIST is ready to use: an array of common and leaked passwords.
+function isAllowed(pw) {
+  // Old rule: 8+ characters with upper, lower, number and symbol
+  return pw.length >= 8 && /[A-Z]/.test(pw) && /[a-z]/.test(pw)
+    && /[0-9]/.test(pw) && /[^A-Za-z0-9]/.test(pw);
+}`,
+      tests: [
+        { name: '"Password1!"', args: ['Password1!'], expect: false },
+        { name: '"Summer2026!"', args: ['Summer2026!'], expect: false },
+        { name: '"Tr0ub4dor&3"', args: ['Tr0ub4dor&3'], expect: false },
+        { name: '"correct horse battery staple"', args: ['correct horse battery staple'], expect: true },
+        { name: '"maple orbit lantern"', args: ['maple orbit lantern'], expect: true },
+        { name: '"123456789012345"', args: ['123456789012345'], expect: false },
+        { name: '"NorthgateCommons"', args: ['NorthgateCommons'], expect: false },
+        { name: 'a 60-character passphrase', args: ['the lantern hums over the quiet library at seven every night'], expect: true },
+      ],
+      fmt: v => v === true ? 'accept' : v === false ? 'reject' : JSON.stringify(v),
+      choices: [
+        'function isAllowed(pw) {\n  return pw.length >= 12 && /[A-Z]/.test(pw) && /[0-9]/.test(pw);\n}',
+        'function isAllowed(pw) {\n  return pw.length >= 15 && !BLOCKLIST.includes(pw.toLowerCase());\n}',
+        'function isAllowed(pw) {\n  return !BLOCKLIST.includes(pw);\n}',
+      ],
+      passMsg: 'Long and not on the blocklist: that is the 2025 NIST rule. Notice the old rule let "Password1!" in and kept the passphrases out.',
+      failHint: f => f.some(t => t.expect === true) ? 'Your rule rejects a long passphrase. NIST says do not require symbols, numbers or capitals.' : f.some(t => /123456789012345|Northgate/.test(t.name)) ? 'Length alone is not enough: check the BLOCKLIST too, and compare in lowercase.' : 'Short passwords are getting through. NIST asks for at least 15 characters.',
+      onResult: ok => { if (ok) API.mark('rule'); },
+    });
+    // ---------- tabs ----------
+    const tab = t => { const a = t === 'A'; $('k2tA').setAttribute('aria-selected', a); $('k2tB').setAttribute('aria-selected', !a); $('k2paneA').hidden = !a; $('k2paneB').hidden = a; if (!a && P) P.pause(); };
+    $('k2tA').onclick = () => tab('A'); $('k2tB').onclick = () => tab('B');
+    tab(API.has('clean') && !API.has('rule') ? 'B' : 'A');
+    API.onLeave(() => { if (P) P.stop(); });
+  }
+});
+
+/* ===== Module 3: The guest list (input validation) ===== */
+MODULES.push({
+  id: 'm3', emo: '🚪', g: '#16a34a', title: 'The guest list', concept: 'Input validation',
+  heading: 'The guest list: the profile form accepts anything',
+  memo: ['ST', 'Sam T., senior developer', '"Students can add a short bio and a website link to their profile. Right now the server saves whatever arrives, including a 5,000-character bio and links that run code. Write the door check."'],
+  analogy: 'Validation is the <em>door staff with a guest list</em>. They don\'t try to spot every troublemaker (a blocklist). They check each guest against what is allowed in (an <em>allowlist</em>) and turn away everyone else.',
+  tasks: [
+    ['run', 'Run the tests on the starter code and see who gets in.'],
+    ['pass', 'Write or choose a <code>validateProfile</code> that passes all eight tests.'],
+    ['layers', 'Answer Sam\'s question about what validation cannot do.'],
+  ],
+  hint: 'Allowed: a bio that is text of 200 characters or fewer, and a website that is empty or starts with <code>https://</code>.',
+  labLabel: 'Input validation code lab',
+  lab: `<div class="labhead"><b>The door check</b><span class="small" id="v3note">validateProfile(bio, website) returns true to let the profile in</span></div>
+    <div class="b3">
+      ${codeLabHTML('v3', 'Your door check')}
+      <div class="m1q" id="v3q" hidden></div>
+    </div>`,
+  init(API) {
+    const $ = API.$;
+    codeLab(API, 'v3', {
+      fn: 'validateProfile',
+      starter: `function validateProfile(bio, website) {
+  // TODO: bio must be text, 200 characters or fewer
+  // TODO: website must be empty, or start with "https://"
+  return true;   // right now: everyone gets in
+}`,
+      tests: [
+        { name: 'Normal profile', args: ['Junior, loves jazz', 'https://alexmusic.example'], expect: true },
+        { name: 'No website', args: ['Go team!', ''], expect: true },
+        { name: '5,000-character bio', args: ['x'.repeat(5000), 'https://a.example'], expect: false },
+        { name: 'javascript: link', args: ['Hi', 'javascript:alert(document.cookie)'], expect: false },
+        { name: 'JaVaScRiPt: link', args: ['Hi', 'JaVaScRiPt:alert(1)'], expect: false },
+        { name: 'httpevil.example', args: ['Hi', 'httpevil.example'], expect: false },
+        { name: 'http:// (not secure)', args: ['Hi', 'http://old.example'], expect: false },
+        { name: 'Bio is a number', args: [12345, 'https://a.example'], expect: false },
+      ],
+      fmt: v => v === true ? 'let in' : v === false ? 'turned away' : JSON.stringify(v),
+      lanes: ['Let in', 'Turned away'],
+      choices: [
+        'function validateProfile(bio, website) {\n  if (bio.length > 200) return false;\n  if (!website.startsWith("http")) return false;\n  return true;\n}',
+        'function validateProfile(bio, website) {\n  if (typeof bio !== "string" || bio.length > 200) return false;\n  if (typeof website !== "string") return false;\n  if (website !== "" && !website.startsWith("https://")) return false;\n  return true;\n}',
+        'function validateProfile(bio, website) {\n  if (bio.length > 200) return false;\n  if (website.includes("javascript")) return false;\n  return true;\n}',
+      ],
+      passMsg: 'Every guest got the right answer at the door.',
+      failHint: f => f.some(t => /JaVaScRiPt|httpevil/.test(t.name)) ? 'Blocking bad words misses variations. Allow only what you expect: an empty website, or one starting with "https://".' : f.some(t => /number/.test(t.name)) ? 'Check the type first: typeof bio === "string".' : f.some(t => t.expect === true) ? 'A good profile is being turned away. Is an empty website allowed?' : 'Read the coral guests: they ended up in the wrong place.',
+      onResult: ok => { API.mark('run'); if (ok) { API.mark('pass'); quiz(); } },
+    });
+    function quiz() {
+      const q = $('v3q'); if (!q.hidden) { document.querySelector('.b3').classList.add('quizmode'); $('v3back') && ($('v3back').textContent = 'See the test results'); return; } q.hidden = false;
+      const OPTS = [
+        ['Encoding the bio when the page is built, so tags show as plain text.', true, 'Right. Validation decides what gets in; <b>output encoding</b> decides how it is shown. You need both layers (defense in depth). See the bulletin board module in <a href="app_privacy.html#m3">Ship It Safely</a>.'],
+        ['A longer blocklist of dangerous words.', false, 'Blocklists always miss something. The safe way to show text is to encode it.'],
+        ['Nothing. Validation already stopped it.', false, '<code>&lt;b&gt;Go team!&lt;/b&gt;</code> is short text, so it passes. Something else has to stop tags from running.'],
+      ];
+      q.innerHTML = `<div class="qtop"><span class="ok">✓ All 8 tests pass.</span></div><p class="qq"><b>Sam asks:</b> Your check lets in the bio <code>&lt;b&gt;Go team!&lt;/b&gt;</code>. It is short text, so that is correct. What stops a bio like this from running as code on another student's screen?</p>
+        <div class="opts">${OPTS.map((o, i) => `<button class="opt" data-o="${i}">${o[0]}</button>`).join('')}</div><p class="why" id="v3qw" aria-live="polite"></p>`;
+      $('v3note').innerHTML = '<button class="linkbtn" id="v3back">See the test results</button>';
+      $('v3back').onclick = () => { const on = document.querySelector('.b3').classList.toggle('quizmode');
+        $('v3back').textContent = on ? 'See the test results' : 'Back to Sam\'s question'; };
+      document.querySelector('.b3').classList.add('quizmode');
+      q.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+        const o = OPTS[+b.dataset.o]; q.querySelectorAll('.opt').forEach(x => x.classList.remove('right', 'wrong'));
+        b.classList.add(o[1] ? 'right' : 'wrong'); $('v3qw').innerHTML = o[2]; if (o[1]) API.mark('layers');
+      });
+      if (API.has('layers')) { q.querySelector('[data-o="0"]').classList.add('right'); $('v3qw').innerHTML = OPTS[0][2]; }
+    }
+    if (API.has('pass')) quiz();
+  }
+});
+
+/* ===== Module 4: The badge reader (access control) ===== */
+MODULES.push({
+  id: 'm4', emo: '🪪', g: '#7c3aed', title: 'The badge reader', concept: 'Access control',
+  heading: 'The badge reader: any student can open any profile',
+  memo: ['MR', 'Maya R., security reviewer', '"I was signed in as a normal student, changed one number in the address bar, and saw another student\'s phone number and dorm room. Broken access control is number one on the OWASP Top 10 for a reason. Fix it."'],
+  analogy: 'Showing your ID at the front door (<em>logging in</em>) proves who you are. It should not open every office in the building. Each door needs a <em>badge reader</em> that checks whether this person is allowed in this room.',
+  tasks: [
+    ['exploit', 'Signed in as alex, open profile <b>1043</b> and watch the request.'],
+    ['fix', 'In <b>Fix the code</b>, make <code>canView</code> pass all five tests.'],
+    ['blocked', 'Try profile 1043 again and watch the badge reader stop it.'],
+  ],
+  hint: 'Logging in answers "who are you?". Access control answers "are you allowed to see this?". Check it on every request.',
+  labLabel: 'Access control walkthrough and code lab',
+  lab: `<div class="labhead"><div class="tabs" role="tablist">
+        <button role="tab" id="a4tA" aria-selected="true">Try it</button>
+        <button role="tab" id="a4tB" aria-selected="false">Fix the code</button></div>
+      <span class="small" id="a4state"></span></div>
+    <div class="tabpane" id="a4paneA">
+      ${controlsHTML('a4', 'Choose a profile id and select <b>&nbsp;Go&nbsp;</b>. You are alex, id 1042.')}
+      <div class="a4">
+        <div class="url"><span class="lock">🔒</span><span class="host">commons.app/profile?id=</span>
+          <input id="a4id" value="1042" inputmode="numeric" maxlength="6" aria-label="Profile id"><button class="go" id="a4go">Go</button>
+          <span class="quick">Try: <button class="linkbtn" data-id="1042">1042 (you)</button> <button class="linkbtn" data-id="1043">1043</button> <button class="linkbtn" data-id="1041">1041</button></span></div>
+        <div class="flow4">
+          <div class="box" id="a4s1"><div class="lbl"><span class="num">1</span>Request</div><div id="a4req" class="mini2"></div></div>
+          <div class="ch"><span class="pk" id="a4k1"></span></div>
+          <div class="box" id="a4s2"><div class="lbl"><span class="num">2</span>Login check</div><div id="a4login" class="mini2"></div></div>
+          <div class="ch"><span class="pk" id="a4k2"></span></div>
+          <div class="box" id="a4s3"><div class="lbl"><span class="num">3</span>Badge check</div><div id="a4badge" class="mini2"></div></div>
+          <div class="ch"><span class="pk" id="a4k3"></span></div>
+          <div class="box" id="a4s4"><div class="lbl"><span class="num">4</span>Database</div><div id="a4db" class="mini2"></div></div>
+        </div>
+        <div class="box" id="a4s5"><div class="lbl"><span class="num">5</span>What alex sees</div><div id="a4page"></div></div>
+      </div>
+    </div>
+    <div class="tabpane" id="a4paneB" hidden>${codeLabHTML('a4c', 'canView(user, profileId): may this user see this profile?')}</div>`,
+  init(API) {
+    const $ = API.$;
+    const ME = { id: 1042, name: 'alex', role: 'student' };
+    const PROF = { 1041: { name: 'jordan', role: 'organizer', phone: '(555) 014-3381', dorm: 'Hall A, room 105' },
+      1042: { name: 'alex', role: 'student', phone: '(555) 014-7720', dorm: 'Hall C, room 310' },
+      1043: { name: 'priya', role: 'student', phone: '(555) 014-2290', dorm: 'Hall B, room 214' } };
+    let P = null;
+    const fixed = () => API.has('fix');
+    function state() { $('a4state').innerHTML = fixed() ? '<span class="ok">Badge check: on</span>' : '<span class="no">Badge check: missing</span>'; }
+    function plan(id) {
+      const p = PROF[id], own = id === ME.id, allowed = !fixed() || own;
+      const S = [];
+      S.push({ k: 'req', cap: `alex's browser asks for <b>profile ${id}</b>. Anyone can type any number into an address bar.` });
+      S.push({ k: 'login', cap: 'Login check: is someone signed in? <b>Yes, alex.</b> That proves who is asking, nothing more.' });
+      S.push({ k: 'badge', cap: fixed() ? `Badge check: <code>canView(alex, ${id})</code> is <b>${allowed}</b>. ${own ? 'It is alex\'s own profile.' : 'This profile belongs to someone else, and alex is not an admin.'}`
+        : `Badge check: <b>there isn't one.</b> The code only asked "is someone signed in?", never "is this their profile?"` });
+      if (allowed) S.push({ k: 'db', cap: p ? `The database returns profile ${id}${own ? '' : `, which belongs to <b>${p.name}</b>`}.` : `No profile ${id} exists.` });
+      S.push({ k: 'result', cap: !allowed ? '<b>Blocked.</b> alex sees "You can only view your own profile." Priya\'s details never leave the database.'
+        : own ? 'alex sees their own profile. That is how it should work.' : p ? `<b>alex sees ${p.name}'s private phone number and dorm room.</b> One changed number, no hacking tools.` : 'Profile not found.' });
+      return { id, p, own, allowed, steps: S };
+    }
+    function draw(i, fresh, spd) {
+      const st = P.steps[i], k = st.k, L = P;
+      const lv = ['req', 'login', 'badge', 'db', 'result'].indexOf(k);
+      setCap(API, 'a4', i, P.steps.length, st.cap);
+      ['a4s1', 'a4s2', 'a4s3', 'a4s4', 'a4s5'].forEach(x => $(x).classList.remove('on', 'bad'));
+      const bx = { req: 'a4s1', login: 'a4s2', badge: 'a4s3', db: 'a4s4', result: 'a4s5' }[k]; $(bx).classList.add('on');
+      const leak = !L.own && L.allowed && L.p;
+      if ((k === 'badge' && !fixed() && !L.own) || (k === 'result' && leak)) $(bx).classList.add('bad');
+      $('a4req').innerHTML = `<code>GET ?id=${L.id}</code><small>from alex</small>`;
+      $('a4login').innerHTML = lv >= 1 ? '<span class="pass2">✓ signed in as alex</span>' : '';
+      $('a4badge').innerHTML = lv >= 2 ? (fixed() ? `<span class="${L.allowed ? 'pass2' : 'fail2'}">${L.allowed ? '✓ own profile' : '✗ not yours'}</span>` : '<span class="miss">— no check —</span>') : '';
+      $('a4db').innerHTML = lv >= 3 && L.allowed ? (L.p ? `<span>row ${L.id}: ${L.p.name}</span>` : '<span>no row</span>') : (lv >= 4 && !L.allowed ? '<span class="wait">never asked</span>' : '');
+      if (k === 'result') {
+        $('a4page').innerHTML = !L.allowed ? '<div class="pg denied"><b>403 · Not allowed</b> You can only view your own profile.</div>'
+          : L.p ? `<div class="pg ${leak ? 'leak' : ''}"><b>${L.p.name}</b> <small>${L.p.role}</small><span>📞 ${L.p.phone}</span><span>🏠 ${L.p.dorm}</span></div>` : '<div class="pg">Profile not found.</div>';
+        if (leak && !fixed()) API.mark('exploit');
+        if (!L.allowed && API.has('fix')) API.mark('blocked');
+      } else $('a4page').innerHTML = '<span class="wait">Waiting for the page.</span>';
+      if (fresh) {
+        if (k === 'login') packet($('a4k1'), 'id=' + L.id, '', 800 / spd);
+        if (k === 'badge') packet($('a4k2'), 'alex', '', 800 / spd);
+        if (k === 'db') packet($('a4k3'), L.allowed ? 'ok' : '', L.own || !L.p ? 'good' : 'bad', 800 / spd);
+      }
+    }
+    const dur = st => ({ req: 2000, login: 2200, badge: 3000, db: 2200, result: 3400 })[st.k];
+    wirePlayer(API, pids('a4'), () => P);
+    function go() { const id = parseInt($('a4id').value, 10); if (!id) { $('a4id').focus(); return; }
+      if (P) P.stop(); const L = plan(id); P = Player(API, { steps: L.steps, draw, dur, ids: pids('a4') }); Object.assign(P, L); enableCtl(API, 'a4', true); P.play(); }
+    $('a4go').onclick = go; $('a4id').onkeydown = e => { if (e.key === 'Enter') go(); };
+    document.querySelectorAll('.quick [data-id]').forEach(b => b.onclick = () => { $('a4id').value = b.dataset.id; go(); });
+    function idle() { enableCtl(API, 'a4', false); ['a4B', 'a4N', 'a4E'].forEach(x => $(x).disabled = true);
+      ['a4req', 'a4login', 'a4badge', 'a4db'].forEach(x => $(x).innerHTML = ''); $('a4page').innerHTML = '<span class="wait">Waiting for the page.</span>'; }
+    idle(); state();
+    // ---- code lab ----
+    const U = { alex: { id: 1042, role: 'student' }, jordan: { id: 1041, role: 'organizer' }, admin: { id: 1001, role: 'admin' } };
+    codeLab(API, 'a4c', {
+      fn: 'canView',
+      starter: `// user is null, or an object like { id: 1042, role: "student" }
+function canView(user, profileId) {
+  // Signed in? Then show any profile.
+  return user != null;
+}`,
+      tests: [
+        { name: 'alex views 1042 (own)', args: [U.alex, 1042], expect: true },
+        { name: 'alex views 1043', args: [U.alex, 1043], expect: false },
+        { name: 'organizer views 1043', args: [U.jordan, 1043], expect: false },
+        { name: 'admin views 1043', args: [U.admin, 1043], expect: true },
+        { name: 'not signed in, 1043', args: [null, 1043], expect: false },
+      ],
+      fmt: v => v === true ? 'show' : v === false ? 'block' : JSON.stringify(v),
+      choices: [
+        'function canView(user, profileId) {\n  return user != null;\n}',
+        'function canView(user, profileId) {\n  return user.role !== "student" || user.id === profileId;\n}',
+        'function canView(user, profileId) {\n  if (user == null) return false;\n  return user.id === profileId || user.role === "admin";\n}',
+      ],
+      passMsg: 'The badge reader is on. Go back to <b>Try it</b> and open 1043 again.',
+      failHint: f => f.some(t => /not signed in/.test(t.name)) ? 'Check for a missing user first: if (user == null) return false.' : f.some(t => /organizer/.test(t.name)) ? 'Being an organizer is not a reason to see someone\'s private profile. Only the owner or an admin.' : 'Compare user.id with profileId, and allow admins.',
+      onResult: ok => { if (ok) { API.mark('fix'); state(); } },
+    });
+    const tab = t => { const a = t === 'A'; $('a4tA').setAttribute('aria-selected', a); $('a4tB').setAttribute('aria-selected', !a); $('a4paneA').hidden = !a; $('a4paneB').hidden = a; if (!a && P) P.pause(); state(); };
+    $('a4tA').onclick = () => tab('A'); $('a4tB').onclick = () => tab('B');
+    tab(API.has('exploit') && !API.has('fix') ? 'B' : 'A');
+    API.onLeave(() => { if (P) P.stop(); });
+  }
+});
+
+/* ===== Module 5: The fire door (fail securely, safe errors) ===== */
+MODULES.push({
+  id: 'm5', emo: '🚨', g: '#dc2626', title: 'The fire door', concept: 'Failing securely',
+  heading: 'The fire door: what happens when something breaks?',
+  memo: ['ST', 'Sam T., senior developer', '"Last night the database went down for ten minutes, and during that time the login page let everyone in. Our error pages also show way too much. Make Commons fail safely."'],
+  analogy: 'A security door has to decide what happens in a power cut. A <em>fail-closed</em> door stays locked; a <em>fail-open</em> door swings wide. Code makes the same choice in every <code>catch</code> block, and the same goes for what an error message gives away.',
+  tasks: [
+    ['open', 'Run the login during the outage with <b>Fail open</b>.'],
+    ['closed', 'Switch to <b>Fail closed</b> and run it again.'],
+    ['msgs', 'In <b>Error messages</b>, choose the safe version for all four.'],
+  ],
+  hint: 'When code is unsure, the answer should be "no". Tell users little; tell your private logs a lot, but never passwords.',
+  labLabel: 'Failing securely walkthrough and error message review',
+  lab: `<div class="labhead"><div class="tabs" role="tablist">
+        <button role="tab" id="f5tA" aria-selected="true">When it breaks</button>
+        <button role="tab" id="f5tB" aria-selected="false">Error messages</button></div>
+      <div class="switch" role="group" aria-label="Catch block behavior" id="f5sw">
+        <button class="v" id="f5open" aria-pressed="true">Fail open</button><button class="s" id="f5closed" aria-pressed="false">Fail closed</button></div></div>
+    <div class="tabpane" id="f5paneA">
+      ${controlsHTML('f5', 'The database is down. Select <b>&nbsp;Try to log in&nbsp;</b> to send a login with a guessed password.')}
+      <div class="f5">
+        <div class="box" id="f5s1"><div class="lbl"><span class="num">1</span>Login request</div>
+          <div class="mini2"><code>user: admin</code><code>password: guess123</code></div>
+          <button class="go wide" id="f5go">Try to log in</button></div>
+        <div class="ch"><span class="pk" id="f5k1"></span></div>
+        <div class="box" id="f5s2"><div class="lbl"><span class="num">2</span>The login code</div><pre class="codeb" id="f5code"></pre></div>
+        <div></div><div></div><div class="cv"><span class="pk" id="f5k2"></span></div>
+        <div class="dbdown" id="f5db">🗄️ Database <b>down</b></div><div></div>
+        <div class="box" id="f5s3"><div class="lbl"><span class="num">3</span>Result</div><div id="f5out" class="mini2"></div></div>
+      </div>
+    </div>
+    <div class="tabpane" id="f5paneB" hidden><div class="msgs" id="f5msgs"></div></div>`,
+  init(API) {
+    const $ = API.$;
+    let mode = 'open', P = null;
+    const code = (hl) => {
+      const L = [
+        ['try', 'try {'],
+        ['call', '  ok = checkPassword(user, pw); // needs the database'],
+        ['catch', '} catch (err) {'],
+        ['c1', mode === 'open' ? '  ok = true;      // unsure? let them in' : '  ok = false;     // unsure? keep it locked'],
+        ['c2', mode === 'open' ? '' : '  log(err);       // details go to a private log'],
+        ['end', '}'],
+        ['if', 'if (ok) logIn(user); else showError();'],
+      ].filter(x => x[1]);
+      return L.map(([k, t]) => `<span class="${hl.includes(k) ? (k === 'call' ? 'hlbad' : (mode === 'open' && k === 'c1') ? 'hlbad' : 'hl') : ''}">${esc(t)}</span>`).join('\n');
+    };
+    const STEPS = () => [
+      { k: 'send', cap: 'Someone tries to log in as <b>admin</b> with a guessed password.' },
+      { k: 'call', cap: '<code>checkPassword</code> asks the database, but the database is down. The call <b>crashes</b> (throws an error). 💥' },
+      { k: 'catch', cap: mode === 'open' ? 'The <code>catch</code> block runs and sets <b>ok = true</b>. When the code was unsure, it chose "yes".' : 'The <code>catch</code> block runs and sets <b>ok = false</b>, then writes the details to a private log.' },
+      { k: 'result', cap: mode === 'open' ? '<b>Logged in as admin with a wrong password.</b> Attackers can even cause errors on purpose, by flooding the database, to open this door.' : '<b>Login refused:</b> "Something went wrong. Please try again." Annoying for a few minutes, but nobody gets in who shouldn\'t.' },
+    ];
+    function draw(i, fresh, spd) {
+      const st = P.steps[i], k = st.k, open = P.mode === 'open';
+      setCap(API, 'f5', i, P.steps.length, st.cap);
+      ['f5s1', 'f5s2', 'f5s3'].forEach(x => $(x).classList.remove('on', 'bad'));
+      const bx = { send: 'f5s1', call: 'f5s2', catch: 'f5s2', result: 'f5s3' }[k]; $(bx).classList.add('on');
+      if ((k === 'catch' || k === 'result') && open) $(bx).classList.add('bad');
+      $('f5code').innerHTML = code({ send: [], call: ['call'], catch: ['catch', 'c1', 'c2'], result: ['if'] }[k]);
+      $('f5db').classList.toggle('boom', k === 'call');
+      $('f5out').innerHTML = k === 'result' ? (open ? '<div class="out bad">✗ Logged in as admin</div>' : '<div class="out ok">✓ Login refused<br><small>"Something went wrong. Please try again."</small></div>') : '<span class="wait">Waiting.</span>';
+      if (fresh && k === 'call') packet($('f5k1'), 'admin / guess123', '', 900 / spd);
+      if (fresh && k === 'result') packet($('f5k2'), open ? 'ok = true' : 'ok = false', open ? 'bad' : 'good', 900 / spd);
+      if (k === 'result') API.mark(open ? 'open' : 'closed');
+    }
+    const dur = st => ({ send: 2000, call: 2800, catch: 3000, result: 3600 })[st.k];
+    wirePlayer(API, pids('f5'), () => P);
+    function idle(msg) { if (P) P.stop(); P = null; enableCtl(API, 'f5', false); ['f5B', 'f5N', 'f5E'].forEach(x => $(x).disabled = true); $('f5P').innerHTML = '▶ Play';
+      ['f5s1', 'f5s2', 'f5s3'].forEach(x => $(x).classList.remove('on', 'bad')); $('f5code').innerHTML = code([]); $('f5out').innerHTML = '<span class="wait">Waiting.</span>'; $('f5db').classList.remove('boom');
+      if (msg) setCap(API, 'f5', -1, 0, msg); }
+    function setMode(m) { mode = m; $('f5open').setAttribute('aria-pressed', m === 'open'); $('f5closed').setAttribute('aria-pressed', m === 'closed');
+      idle(m === 'open' ? '<b>Fail open</b> is on. Select <b>&nbsp;Try to log in</b>.' : '<b>Fail closed</b> is on. Look at the catch block, then select <b>&nbsp;Try to log in</b>.'); }
+    $('f5open').onclick = () => setMode('open'); $('f5closed').onclick = () => setMode('closed');
+    $('f5go').onclick = () => { if (P) P.stop(); P = Player(API, { steps: STEPS(), draw, dur, ids: pids('f5') }); P.mode = mode; enableCtl(API, 'f5', true); P.play(); };
+    idle();
+    // ---- error messages ----
+    const MS = [
+      { s: 'Someone logs in with an email that has no account.', o: ['No account found for priya.s@college.edu.', 'Email or password is incorrect.'], a: 1,
+        w: 'A message that says which part was wrong tells attackers which emails have accounts, so they know whom to target.' },
+      { s: 'The server hits a bug while loading an event.', o: ['TypeError at db.js line 88: SELECT * FROM events WHERE id = …', 'Something went wrong. Please try again. (Error code 5F2A)'], a: 1,
+        w: 'Stack traces and queries are a map of your code for attackers. Show a short code that matches the full details in your private log.' },
+      { s: 'Someone asks to reset a password.', o: ['If an account exists for that email, we sent a reset link.', 'We sent a reset link to priya.s@college.edu.'], a: 0,
+        w: 'Same answer for every email, so the reset page cannot be used to check who has an account.' },
+      { s: 'A login fails. What goes in the private log?', o: ['login failed: priya, password tried "tulip-77"', 'login failed: priya, from 10.0.4.17, 14:02'], a: 1,
+        w: 'Logs are read by many people and kept a long time. Never write passwords or keys into them. Who, where and when is enough.' },
+    ];
+    const ans = API.data('f5ans') || {};
+    function drawMsgs() {
+      $('f5msgs').innerHTML = MS.map((m, i) => { const a = ans[i], ok = a === m.a;
+        return `<div class="msg ${a == null ? '' : ok ? 'ok' : 'no'}"><p><span class="qn">${i + 1}</span>${m.s}</p>
+          <div class="mopts">${m.o.map((t, j) => `<button data-q="${i}" data-o="${j}" aria-pressed="${a === j}"><code>${esc(t)}</code></button>`).join('')}</div>
+          ${a != null ? `<p class="lw">${ok ? '✓ ' : '✗ Not that one. '}${m.w}</p>` : ''}</div>`; }).join('');
+      if (MS.every((m, i) => ans[i] === m.a)) API.mark('msgs');
+    }
+    $('f5msgs').addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (!b) return; ans[b.dataset.q] = +b.dataset.o; API.data('f5ans', ans); drawMsgs();
+      const nb = document.querySelector(`#f5msgs [data-q="${b.dataset.q}"][data-o="${b.dataset.o}"]`); nb && nb.focus(); });
+    drawMsgs();
+    const tab = t => { const a = t === 'A'; $('f5tA').setAttribute('aria-selected', a); $('f5tB').setAttribute('aria-selected', !a); $('f5paneA').hidden = !a; $('f5paneB').hidden = a; $('f5sw').style.visibility = a ? '' : 'hidden'; if (!a && P) P.pause(); };
+    $('f5tA').onclick = () => tab('A'); $('f5tB').onclick = () => tab('B');
+    tab(API.has('closed') && !API.has('msgs') ? 'B' : 'A');
+    API.onLeave(() => { if (P) P.stop(); });
+  }
+});
+
+/* ===== Module 6: The final inspection (code review) ===== */
+MODULES.push({
+  id: 'm6', emo: '📋', g: '#0891b2', title: 'The final inspection', concept: 'Code review',
+  heading: 'The final inspection: approve the code, or send it back?',
+  memo: ['MR', 'Maya R., security reviewer', '"Before Commons launches, every change gets a security review. Here are six lines from this week\'s code. Approve each one, or send it back. Then sign the inspection report."'],
+  analogy: 'Before a new building opens, an <em>inspector</em> walks through with the building codes in hand. A code review is that walk-through for software: a second set of eyes on every change.',
+  tasks: [
+    ['decide', 'Make the right call on all six changes.'],
+    ['sign', 'Sign the inspection report. Print it or save it as a PDF if your instructor asks.'],
+  ],
+  hint: 'Stuck? Each change links back to an earlier module in the left menu.',
+  labLabel: 'Code review board',
+  lab: `<div class="labhead"><b>This week's changes</b><span class="small" id="r6count"></span></div>
+    <div class="r6">
+      <div class="left6"><div class="cards6" id="r6cards"></div><div class="fb6" id="r6fb" aria-live="polite"><span class="wait">Select Approve or Send back on each one. The reasoning appears here.</span></div></div>
+      <div class="launch" id="r6launch"></div>
+    </div>`,
+  init(API) {
+    const $ = API.$;
+    const Q = [
+      { t: 'The search service still uses log4j-core 2.14.1.', c: '"log4j-core": "2.14.1"', a: 'fix', tk: 'm1',
+        w: 'Send it back. That version has the Log4j flaw (Log4Shell). Update to a patched version and check for other old parts. <i>OWASP now ranks software supply chain failures #3 on its 2025 Top 10.</i>' },
+      { t: 'The maps key is read from the server settings.', c: 'const KEY = process.env.MAPS_API_KEY;', a: 'ship', tk: 'm2',
+        w: 'Approve. The code names the secret; the value stays on the server.' },
+      { t: 'A demo admin account for launch day.', c: 'createAdmin("admin", "admin");', a: 'fix', tk: 'm2',
+        w: 'Send it back. A default admin password is the McHire mistake: in 2025, "123456" opened about 64 million job-application chats. The first admin should set their own password.' },
+      { t: 'New check on the profile page.', c: 'if (user == null) return false;\nreturn user.id === id || user.role === "admin";', a: 'ship', tk: 'm4',
+        w: 'Approve. A signed-in check plus an ownership check, on every request.' },
+      { t: 'The error handler for the events page.', c: 'catch (err) { res.send(err.stack); }', a: 'fix', tk: 'm5',
+        w: 'Send it back. The stack trace goes straight to the user. Send a short message and log the details privately.' },
+      { t: 'Database account for the events page.', c: 'db.connect({ user: "events_reader" })\n// read-only access', a: 'ship', tk: 'm1',
+        w: 'Approve. Least privilege: a page that only reads events gets an account that can only read.' },
+    ];
+    const modOf = id => API.modules().find(m => m.id === id);
+    const ans = API.data('r6ans') || {};
+    const right = () => Q.filter((q, i) => ans[i] === q.a).length;
+    function draw() {
+      $('r6cards').innerHTML = Q.map((q, i) => { const a = ans[i], ok = a === q.a;
+        return `<div class="c6 ${a ? (ok ? 'ok' : 'no') : ''}"><div class="c6h"><span class="vd">${a ? (ok ? '✓ Right call' : '✗ Try again') : ''}</span><span class="qn">${i + 1}</span></div><p>${q.t}</p><pre class="c6code">${esc(q.c)}</pre>
+          <div class="c6b"><button class="ship" data-i="${i}" data-a="ship" aria-pressed="${a === 'ship'}">✓ Approve</button><button class="fixb" data-i="${i}" data-a="fix" aria-pressed="${a === 'fix'}">↩ Send back</button></div></div>`; }).join('');
+      $('r6count').textContent = `${right()} of ${Q.length} correct`;
+      if (right() === Q.length) API.mark('decide');
+      drawLaunch();
+    }
+    function drawLaunch() {
+      const mods = API.modules(), signed = API.data('r6signed'), allR = right() === Q.length;
+      const rows = mods.map(m => { const p = API.progress(m); return `<li class="${p >= 1 ? 'ok' : ''}"><span class="emo">${m.emo}</span>${m.title}<b>${p >= 1 ? '✓' : ''}</b></li>`; }).join('');
+      const ready = allR;
+      $('r6launch').innerHTML = `<div class="lh"><b>Inspection report</b></div><ul class="lrows">${rows}</ul>
+        ${signed ? `<div class="signed"><p>Signed off by <b>${esc(signed.n || 'a Northgate developer')}</b><br><small>${signed.d}</small></p>
+          <ul class="take"><li>Keep secrets out of code, and never ship default passwords.</li><li>Check input against an allowlist, and check permission on every request.</li><li>Fail closed, say little in errors, and keep libraries up to date.</li></ul>
+          <div class="fb"><button class="go" id="r6print">Print or save as PDF</button></div></div>`
+        : `<label class="fl" for="r6name">Your name for the report (stays in this browser)</label><div class="fb"><input id="r6name" maxlength="60" autocomplete="off"><button class="go" id="r6sign" ${ready ? '' : 'disabled'}>Sign off</button></div>
+          <p class="minor">${ready ? 'Ready to sign.' : 'Get all six right to unlock sign-off.'}</p>`}`;
+      if (signed) { $('r6print').onclick = () => printReport($('r6print'), $('r6launch')); }
+      else { $('r6sign').onclick = () => { API.data('r6signed', { n: $('r6name').value.trim(), d: new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) }); API.mark('sign'); drawLaunch(); }; }
+    }
+    $('r6cards').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; ans[b.dataset.i] = b.dataset.a; API.data('r6ans', ans); draw();
+      const qq = Q[b.dataset.i], ok = b.dataset.a === qq.a;
+      $('r6fb').innerHTML = `<b class="${ok ? 'okc' : 'noc'}">Change ${+b.dataset.i + 1}: ${ok ? '' : 'not quite. '}</b>${ok ? qq.w : 'Think back to ' + modOf(qq.tk).title + ' and try the other button.'}`;
+      const nb = document.querySelector(`[data-i="${b.dataset.i}"][data-a="${b.dataset.a}"]`); nb && nb.focus(); });
+    draw();
+  }
+});
+
+
+boot();
+</script>
+</body>
+</html>

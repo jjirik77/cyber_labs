@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Label: Digital Provenance and Content Credentials</title>
+<meta name="description" content="An interactive lesson on digital provenance and C2PA Content Credentials for high school and college students. Learners join a communications team during a breaking story and learn to read credentials, see how hashes and signatures seal a file, follow an edit history, understand lost labels, verify five images and label their own work honestly.">
+<style>
+
+:root{
+  --ink:#0f172a;--ink2:#334155;--mut:#64748b;--line:#e2e8f0;--bg:#f6f7f9;--card:#fff;
+  --safe:#0f766e;--safe-d:#115e59;--safe-l:#e6f4f2;--safe-m:#99d5cd;
+  --risk:#c2410c;--risk-l:#fff1eb;--risk-m:#fdba9d;
+  --gold:#a16207;--gold-l:#fef9e7;--kw:#4338ca;--kw-l:#eef2ff;
+  --r:12px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex;overflow:hidden}
+button,select{font:inherit}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;z-index:9;background:#fff;padding:8px}
+
+/* sidebar */
+nav{width:248px;flex:none;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 12px 12px}
+.brand{display:flex;gap:10px;align-items:center;margin:0 6px 4px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--safe);display:grid;place-items:center}
+.brand b{font-size:15px;line-height:1.2;display:block}.brand small{color:var(--mut);font-size:12px}
+.story{margin:12px 6px 14px;font-size:12.5px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:9px 11px}
+.story b{color:var(--ink)}
+.mods{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.mod{display:flex;gap:10px;align-items:center;padding:8px 9px;border-radius:10px;color:var(--ink2);text-decoration:none;font-size:14px;line-height:1.3}
+.mod:hover{background:var(--bg)}
+.mod.cur{background:var(--safe-l);color:var(--ink);font-weight:600}
+.mod .ring{width:30px;height:30px;flex:none;position:relative}
+.mod .ring svg{position:absolute;inset:0}
+.mod .ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mut)}
+.mod.cur .ring span{color:var(--safe)}.mod.done .ring span{color:#fff}
+.mod small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.navfoot{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding:0 6px}
+.navfoot a{font-size:13px;color:var(--safe-d);text-decoration:none;font-weight:600}
+.navfoot p{margin:0;font-size:11.5px;color:var(--mut)}
+
+/* main */
+main{flex:1;min-width:0;display:flex;flex-direction:column;height:100vh}
+.top{display:flex;align-items:center;gap:14px;padding:12px 24px;border-bottom:1px solid var(--line);background:#fff}
+.ticket{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.tag{font:600 11.5px var(--mono);color:var(--risk);background:var(--risk-l);border:1px solid var(--risk-m);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.tag.ok{color:var(--safe);background:var(--safe-l);border-color:var(--safe-m)}
+.ticket h1{font-size:18px;margin:0;line-height:1.3}
+.ticket .from{font-size:12.5px;color:var(--mut)}
+.timer{font-size:12.5px;color:var(--mut);white-space:nowrap}
+.body{flex:1;min-height:0;display:grid;grid-template-columns:300px 1fr;gap:18px;padding:16px 24px}
+.col{min-height:0;display:flex;flex-direction:column;gap:12px}
+.memo{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 15px}
+.memo p{margin:0;color:var(--ink2);font-size:14px}
+.memo .who{display:flex;gap:9px;align-items:center;margin-bottom:6px;font-size:12.5px;color:var(--mut)}
+.avatar{width:26px;height:26px;border-radius:50%;background:#e0e7ff;color:#3730a3;font-weight:700;font-size:11.5px;display:grid;place-items:center}
+.analogy{background:var(--gold-l);border:1px solid #f4e1a1;border-radius:var(--r);padding:12px 14px}
+.analogy b{font-size:12px;color:var(--gold);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:3px}
+.analogy p{margin:0;color:var(--ink2);font-size:14px}
+.analogy em{font-style:normal;font-weight:700;color:var(--ink)}
+.steps{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;flex:1;min-height:0;overflow:auto}
+.steps h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 8px}
+.steps ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.steps li{display:grid;grid-template-columns:22px 1fr;gap:9px;align-items:start;font-size:13.5px;color:var(--ink2);line-height:1.45}
+.steps li .ck{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;margin-top:1px}
+.steps li.done{color:var(--mut)}.steps li.done .ck{background:var(--safe);border-color:var(--safe)}
+.steps li.now{color:var(--ink);font-weight:600}.steps li.now .ck{border-color:var(--safe)}
+.steps code,.hint code{font:600 12.5px var(--mono);background:var(--bg);border:1px solid var(--line);padding:0 5px;border-radius:5px;color:var(--risk);cursor:pointer;white-space:nowrap}
+.hint{font-size:12.5px;color:var(--mut);margin:8px 0 0}
+
+/* lab */
+.lab{background:var(--card);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.labhead{display:flex;align-items:center;gap:12px;padding:9px 14px;border-bottom:1px solid var(--line)}
+.labhead b{font-size:14px;flex:1}
+.switch{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px}
+.switch button{border:0;background:none;padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--mut);cursor:pointer}
+.switch button[aria-pressed=true].v{background:var(--risk);color:#fff}
+.switch button[aria-pressed=true].s{background:var(--safe);color:#fff}
+.ctrl{display:flex;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line);background:#fbfcfd}
+.ib{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink2);flex:none}
+.ib:hover:not(:disabled){border-color:var(--safe);color:var(--safe)}.ib:disabled{opacity:.35;cursor:default}
+.ib.play{width:auto;padding:0 10px;gap:5px;display:flex;font-size:12.5px;font-weight:600;background:var(--ink);color:#fff;border-color:var(--ink)}
+.ctrl select{font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:#fff;color:var(--ink2)}
+.cap{flex:1;min-width:0;font-size:13.5px;color:var(--ink);line-height:1.35;padding-left:8px;border-left:3px solid var(--safe);margin-left:4px;min-height:36px;display:flex;align-items:center}
+.cap .n{font:700 11.5px var(--mono);color:var(--safe);margin-right:8px;white-space:nowrap}
+.stage{flex:1;min-height:0;padding:10px 14px 12px;display:grid;grid-template-columns:300px 30px 1fr;grid-template-rows:auto 16px 1fr;gap:0}
+.box{border:1.5px solid var(--line);border-radius:12px;padding:7px 10px;background:#fff;position:relative;transition:border-color .25s,box-shadow .25s;min-width:0}
+.box.on{border-color:var(--safe);box-shadow:0 0 0 4px var(--safe-l)}
+.box.on.bad{border-color:var(--risk);box-shadow:0 0 0 4px var(--risk-l)}
+.lbl{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.num{width:19px;height:19px;border-radius:50%;background:var(--ink);color:#fff;font:700 11px var(--mono);display:grid;place-items:center;flex:none;letter-spacing:0}
+.box.on .num{background:var(--safe)}
+.lbl small{text-transform:none;letter-spacing:0;font-weight:500;color:var(--mut);font-size:12px}
+/* form */
+.fm label{display:block;font-size:11.5px;color:var(--mut);font-weight:600;margin-top:2px}
+.fm input{width:100%;font:13px var(--mono);padding:5px 7px;border:1.5px solid #cbd5e1;border-radius:7px;color:var(--ink)}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:6px}.fb{display:flex;gap:6px;align-items:stretch;margin-top:6px}
+.fm input:focus{border-color:var(--safe);outline:none;box-shadow:0 0 0 3px var(--safe-l)}
+.fm .go{flex:none;border:0;background:var(--ink);color:#fff;border-radius:7px;padding:7px;font-weight:600;cursor:pointer;font-size:13.5px}
+.status{flex:1;font-size:12px;border-radius:7px;padding:6px 8px;line-height:1.35;background:var(--bg);color:var(--mut)}
+.status.ok{background:var(--safe-l);color:var(--safe-d)}.status.bad{background:var(--risk-l);color:var(--risk)}
+/* connectors */
+.ch,.cv{position:relative;display:flex;align-items:center;justify-content:center}
+.ch::before{content:"";position:absolute;left:4px;right:4px;top:50%;border-top:2px dashed #cbd5e1}
+.ch::after{content:"";position:absolute;right:2px;top:calc(50% - 5px);border:5px solid transparent;border-left:7px solid #cbd5e1;border-right:0}
+.cv::before{content:"";position:absolute;top:2px;bottom:2px;left:50%;border-left:2px dashed #cbd5e1}
+.cv::after{content:"";position:absolute;bottom:0;left:calc(50% - 5px);border:5px solid transparent;border-top:7px solid #cbd5e1;border-bottom:0}
+.pk{position:absolute;z-index:3;font:600 10.5px var(--mono);background:var(--ink);color:#fff;border-radius:999px;padding:2px 7px;white-space:nowrap;opacity:0;pointer-events:none}
+.pk.bad{background:var(--risk)}.pk.good{background:var(--safe)}
+.ch .pk.go{animation:goH var(--d,900ms) ease-in-out forwards}
+.cv .pk.go{animation:goV var(--d,900ms) ease-in-out forwards}
+@keyframes goH{0%{left:-150px;opacity:0}15%{opacity:1}85%{opacity:1}100%{left:30px;opacity:0}}
+@keyframes goV{0%{top:-14px;opacity:0}15%{opacity:1}85%{opacity:1}100%{top:20px;opacity:0}}
+/* app server */
+.slip{font:13px/1.75 var(--mono);background:#fbfbf8;border:1px solid #e7e5dc;border-radius:8px;padding:6px 9px;color:var(--ink2);word-break:break-word;
+  background-image:repeating-linear-gradient(transparent,transparent 21px,#efeee7 22px)}
+.slip .k{color:var(--kw);font-weight:600}.slip .blank{color:#94a3b8}.slip .q{color:var(--safe);font-weight:700}
+.u{background:var(--risk-l);color:var(--risk);border-radius:4px;padding:0 2px;box-shadow:inset 0 -2px var(--risk-m);font-weight:700}
+.u.plain{background:var(--safe-l);color:var(--safe-d);box-shadow:inset 0 -2px var(--safe-m)}
+.pop{animation:pop .45s ease-out both}
+@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.96)}to{opacity:1;transform:none}}
+.env{margin-top:7px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mut)}
+.env span{font:12.5px var(--mono);background:var(--safe-l);border:1.5px solid var(--safe-m);border-radius:6px;padding:1px 7px;color:var(--safe-d)}
+.env b{font-weight:600;color:var(--safe-d)}
+/* database */
+.db{grid-column:1/-1;display:grid;grid-template-columns:1fr 30px 178px;grid-template-rows:auto 10px 1fr;border:1.5px dashed #cbd5e1;border-radius:14px;padding:9px 11px 11px;background:#fbfcfd;min-height:0;position:relative}
+.dbtag{position:absolute;top:-10px;left:14px;background:#fff;padding:0 8px;font-size:11.5px;font-weight:700;color:var(--ink2);display:flex;gap:6px;align-items:center}
+.parser{grid-column:1/-1}
+.chips{display:flex;flex-wrap:wrap;gap:4px;min-height:28px;align-items:center}
+.chip{font:12.5px var(--mono);padding:1px 7px;border-radius:6px;border:1.5px solid var(--line);background:#fff;color:var(--ink2);white-space:pre}
+.chip.kw{color:var(--kw);background:var(--kw-l);border-color:#c7d2fe;font-weight:600}
+.chip.id{color:#0f172a;background:#f1f5f9}
+.chip.str,.chip.num{color:#854d0e;background:#fefce8;border-color:#fde68a}
+.chip.op{color:var(--ink2)}
+.chip.param{color:var(--safe-d);background:var(--safe-l);border-color:var(--safe-m);font-weight:700}
+.chip.cm{color:#94a3b8;text-decoration:line-through;background:#f8fafc}
+.chip.user{border-style:dashed;border-color:var(--risk);box-shadow:0 0 0 2px var(--risk-l)}
+.chip.err{color:#fff;background:var(--risk);border-color:var(--risk)}
+.chips .chip{animation:pop .35s ease-out both}
+.legend{display:flex;gap:12px;font-size:11.5px;color:var(--mut);margin-top:5px;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:4px;border:1.5px solid var(--line)}
+.legend .lu{border:1.5px dashed var(--risk);background:var(--risk-l)}
+.meaning{margin-top:6px;font-size:13px;color:var(--ink2);min-height:24px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.cl{font:12.5px var(--mono);border:1.5px solid var(--line);border-radius:7px;padding:1px 7px;background:#fff;white-space:nowrap}
+.cl b{font:700 10.5px var(--mono);margin-left:6px;padding:0 5px;border-radius:4px}
+.cl.t{border-color:#86efac;background:#f0fdf4}.cl.t b{background:#16a34a;color:#fff}
+.cl.f{border-color:#fecaca;background:#fef2f2}.cl.f b{background:#dc2626;color:#fff}
+.cl .from{color:var(--risk);font-weight:700}
+.op2{font:700 12px var(--mono);color:var(--kw)}
+.ign{font:12px var(--mono);color:#94a3b8;text-decoration:line-through}
+.igl{font-size:11.5px;color:var(--mut);font-style:italic}
+.exec{min-height:0;display:flex;flex-direction:column}
+.check{font-size:12.5px;min-height:24px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:5px}
+.check .rn{font-weight:700;color:var(--ink2);margin-right:2px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-bottom:1px solid var(--line)}
+td{padding:2px 8px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12.5px;transition:background .25s}
+td.mk{width:70px;font-family:inherit;font-size:12px;font-weight:700}
+tr.scan td{background:#fefce8}
+tr.scan td:first-child{box-shadow:inset 3px 0 #eab308}
+tr.yes td{background:var(--risk-l)}tr.yes td.mk{color:var(--risk)}
+tr.yes.good td{background:var(--safe-l)}tr.yes.good td.mk{color:var(--safe-d)}
+tr.no td{color:#94a3b8}tr.no td.mk{color:#94a3b8}
+.note{font-size:11.5px;color:var(--mut);margin-top:4px}
+.res{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink2)}
+.res .big{font:700 26px/1 system-ui;color:var(--ink)}
+.res .out{border-radius:8px;padding:7px 9px;font-size:12.5px;line-height:1.4}
+.res .out.bad{background:var(--risk-l);color:var(--risk)}.res .out.ok{background:var(--safe-l);color:var(--safe-d)}.res .out.n{background:var(--bg);color:var(--mut)}
+.wait{color:#94a3b8;font-size:12.5px;font-style:italic}
+
+.foot{display:flex;align-items:center;justify-content:space-between;padding:10px 24px;border-top:1px solid var(--line);background:#fff}
+.btn{border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:7px 16px;border-radius:9px;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--safe);border-color:var(--safe);color:#fff}
+.btn.primary:disabled{background:#cbd5e1;border-color:#cbd5e1;cursor:not-allowed}
+.btn.ghost{border-color:transparent;color:var(--safe-d)}
+.dots{display:flex;gap:6px}.dot{width:8px;height:8px;border-radius:50%;background:var(--line)}.dot.on{background:var(--safe)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.pk{display:none}}
+@media (max-width:1100px){body{overflow:auto;display:block}nav{width:auto;border-right:0;border-bottom:1px solid var(--line)}.mods{flex-direction:row;flex-wrap:wrap}.navfoot,.story{display:none}
+ main{height:auto}.body{grid-template-columns:1fr}.stage{grid-template-columns:1fr;grid-template-rows:auto}.ch{height:22px}.ch::before,.ch::after{display:none}.db{grid-template-columns:1fr}.db .ch{display:none}}
+
+/* ===== shared additions for modules 1, 3-6 ===== */
+.linkbtn{background:none;border:0;padding:0;color:var(--mut);text-decoration:underline;cursor:pointer;font-size:12.5px;text-align:left}
+.small{font-size:12.5px;color:var(--mut)}
+.minor{font-size:12px;color:var(--mut);line-height:1.4;margin:4px 0 0}
+.center{text-align:center}
+.fl{display:block;font-size:11.5px;color:var(--mut);font-weight:600;margin:4px 0 2px}
+.lab input:not([type]),.lab input[type=text]{width:100%;font:13px var(--mono);padding:5px 7px;border:1.5px solid #cbd5e1;border-radius:7px;color:var(--ink);min-width:0}
+.lab input:focus{border-color:var(--safe);outline:none;box-shadow:0 0 0 3px var(--safe-l)}
+.go{flex:none;border:0;background:var(--ink);color:#fff;border-radius:7px;padding:6px 12px;font-weight:600;cursor:pointer;font-size:13px}
+.go:disabled{background:#cbd5e1;cursor:not-allowed}
+.go.alt{background:#fff;color:var(--ink2);border:1.5px solid var(--line)}
+.go.alt:disabled{color:#cbd5e1;background:#fff}
+.go.wide{width:100%;margin-top:6px;padding:7px}
+.mono{font-family:var(--mono)}
+.lab{display:flex;flex-direction:column;min-height:0}
+.tabpane{flex:1;min-height:0;display:flex;flex-direction:column}
+.tabpane[hidden]{display:none}
+
+/* tabs + segmented */
+.tabs{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:10px}
+.tabs button{border:0;background:none;padding:5px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:9px;overflow:hidden;background:#fff;margin:2px 0 4px}
+.seg button{flex:1;border:0;background:none;padding:5px 8px;font-size:12.5px;font-weight:600;color:var(--mut);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-checked=true]{background:var(--ink);color:#fff}
+.seg.sm button{padding:3px 8px;font-size:12px}
+
+/* ---- module 1 ---- */
+.m1{flex:1;min-height:0;display:grid;grid-template-columns:1fr;grid-template-rows:auto auto auto 1fr;gap:10px;padding:12px 16px}
+.m1cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;min-height:62px}
+.m1card{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35;color:var(--ink2);cursor:grab;box-shadow:0 1px 2px rgba(15,23,42,.05);transition:transform .15s,border-color .15s}
+.m1card:hover{transform:translateY(-2px);border-color:#cbd5e1}
+.m1card.sel{border-color:var(--ink);box-shadow:0 0 0 3px #e2e8f0;transform:translateY(-2px)}
+.m1card.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.m1done{grid-column:1/-1;margin:0;color:var(--safe-d);font-weight:600;font-size:13.5px;align-self:center}
+.m1bins{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.m1bin{display:flex;flex-direction:column;text-align:left;border:2px solid var(--line);background:#fbfcfd;border-radius:12px;padding:9px 10px;min-height:150px;cursor:default;transition:border-color .2s,background .2s}
+.m1bin.ready{cursor:pointer;border-style:dashed;border-color:#94a3b8}
+.m1bin.ready:hover,.m1bin.over{border-color:var(--safe);background:var(--safe-l)}
+.m1bin .bh{display:flex;gap:8px;align-items:center;color:var(--safe-d)}
+.m1bin .bh b{display:block;color:var(--ink);font-size:14px}.m1bin .bh small{color:var(--mut);font-size:12px}
+.m1bin .bl{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.m1in{font-size:12px;line-height:1.3;background:#fff;border:1px solid var(--line);border-left:3px solid var(--safe);border-radius:6px;padding:4px 7px;color:var(--ink2)}
+.m1in.pop{animation:pop .45s ease-out both}
+.m1why{font-size:13.5px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:8px 12px;min-height:38px}
+span.ok{color:var(--safe-d);font-weight:700}span.no{color:var(--risk);font-weight:700}
+.m1q{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;align-self:start}
+.qq{margin:0 0 8px;font-size:14px}
+.opts{display:flex;flex-direction:column;gap:5px}
+.opt{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer;color:var(--ink2)}
+.opt:hover{border-color:#cbd5e1}.opt.right{border-color:var(--safe);background:var(--safe-l);color:var(--safe-d);font-weight:600}.opt.wrong{border-color:var(--risk-m);background:var(--risk-l);color:var(--risk)}
+.why{font-size:13px;color:var(--ink2);margin:7px 0 0;min-height:1em}
+
+/* ---- module 3 ---- */
+.box form{margin:0}
+.slip.html{font-size:12.5px;line-height:1.7}
+.chip.txt{background:#fff}
+.chip.code{color:#fff;background:#dc2626;border-color:#dc2626;font-weight:600}
+.chip.kw.danger{color:#b91c1c;background:#fee2e2;border-color:#fca5a5}
+.chip.user.code{box-shadow:0 0 0 2px #fecaca}
+.db:has(#x3s5){grid-template-columns:1fr 30px 270px}
+.cmts{list-style:none;margin:0;padding:0;font-size:13px;display:flex;flex-direction:column;gap:4px}
+.cmts li{background:var(--bg);border-radius:8px;padding:4px 8px;color:var(--ink2);word-break:break-word}
+.cmts li:last-child{animation:pop .45s ease-out both}
+.broken{font-size:12px;color:var(--mut);border:1px dashed #cbd5e1;border-radius:4px;padding:0 4px}
+.steal{margin-top:7px;border-radius:8px;background:var(--risk-l);padding:6px 8px;font-size:12px;color:var(--risk)}
+.steal .sr{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px;height:24px}
+.steal .mini{font-weight:700;font-size:11px}.steal .evil{color:#7c2d12}
+.steal .ch.sm{height:20px}
+.steal code{font-size:11.5px;word-break:break-all}
+.sline{line-height:1.45;margin-top:3px}
+
+/* ---- module 4 ---- */
+.db:has(#h4s4){grid-template-columns:1fr 30px 1fr;grid-template-rows:1fr}
+.xf p{margin:0 0 4px;font-size:12.5px;color:var(--ink2);line-height:1.4}
+.eq{font-size:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.eq code{background:var(--bg);border-radius:5px;padding:1px 6px}
+.salt{color:#7e22ce;background:#f3e8ff;border-radius:4px;padding:0 3px}
+#h4store td{font-size:12px}
+tr.dup td{background:#fef3c7}
+#h4same{min-height:1.2em;font-weight:600;color:#92400e}
+.list{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:6px}
+.list code{font-size:11.5px;background:var(--bg);border-radius:5px;padding:0 5px;color:var(--mut)}
+.list code.hit{background:var(--risk);color:#fff}
+.atk{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.crk{border:1.5px solid var(--line);border-radius:8px;padding:4px 7px;font-size:12.5px;transition:all .3s}
+.crk code{font-size:12px;color:var(--mut)}
+.crk.got{border-color:var(--risk-m);background:var(--risk-l)}.crk.got code{color:var(--risk);font-weight:700}
+.crk.safe{border-color:var(--safe-m);background:var(--safe-l)}.crk.safe code{color:var(--safe-d)}
+.out{margin-top:6px;border-radius:8px;padding:6px 9px;font-size:13px;font-weight:600}
+.out.bad{background:var(--risk-l);color:var(--risk)}.out.ok{background:var(--safe-l);color:var(--safe-d)}
+.tools{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px 16px 6px;align-content:start}
+.tools .lbl svg{color:var(--safe)}
+.hex{margin:4px 0;background:#fbfbf8;border:1px solid #e7e5dc;border-radius:8px;padding:6px 8px;min-height:44px;font-size:12px;word-break:break-all;line-height:1.5}
+.hex code{font-size:12px}
+.hex mark{background:#fde68a;color:#92400e;border-radius:2px}
+
+/* ---- module 5 ---- */
+.fields{display:grid;grid-template-columns:1fr;gap:5px;padding:10px 16px 4px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) 230px 16px;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:5px 9px;background:#fff;transition:border-color .2s,background .2s}
+.frow.ok{border-color:var(--safe-m);background:#fbfefd}.frow.no{border-color:var(--risk-m);background:#fffaf7}
+.fl2 b{font-size:13.5px;margin-right:8px}.fl2 small{font-size:12px;color:var(--mut)}
+.frow .seg{margin:0}
+.frow .seg button[aria-checked=true].req{background:var(--ink)}
+.frow .seg button[aria-checked=true].opt{background:var(--kw)}
+.frow .seg button[aria-checked=true].del{background:var(--risk)}
+.fmark{font-weight:800;font-size:14px;text-align:center}.frow.ok .fmark{color:var(--safe)}.frow.no .fmark{color:var(--risk)}
+.fieldwhy{margin:6px 16px 0;font-size:13.5px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:8px 12px;min-height:38px}
+.leak{flex:1;min-height:0;display:grid;grid-template-columns:1fr 92px 1fr;gap:10px;padding:10px 14px 6px;align-items:start}
+.rec{display:flex;flex-direction:column;gap:3px}
+.rf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:6px;align-items:center;font-size:12.5px;border-radius:7px;padding:2px 7px;background:var(--bg);transition:background .3s,color .3s}
+.rf span{color:var(--mut);font-size:12px}.rf span i{font-style:normal;color:var(--kw)}
+.rf code{font-size:12px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rf.ex{background:var(--risk-l)}.rf.ex code{color:var(--risk);font-weight:700}
+.rf.half{background:#f5f3ff}
+.rf em{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--risk);border-radius:999px;padding:0 7px;justify-self:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rf.gone{display:block;background:var(--safe-l);color:var(--safe-d);font-weight:600;margin-top:4px}
+.rf.gone small{display:block;font-weight:400;font-size:11.5px}
+.thief{display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center;text-align:center;padding:30px 0}
+.cab{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mut);font-weight:600}
+.cab.evil{color:var(--risk)}
+.thief .cv{height:100%;min-height:60px;width:100%}
+.harms{padding:0 14px 10px;min-height:60px;max-width:560px;margin:0 auto;width:100%}
+.hlist{display:flex;flex-wrap:wrap;gap:4px}
+.htag{font-size:12px;font-weight:600;color:var(--risk);background:var(--risk-l);border:1px solid var(--risk-m);border-radius:999px;padding:1px 9px;animation:pop .4s ease-out both}
+.hbars small{font-size:11px;color:var(--mut)}
+.hbar{display:grid;grid-template-columns:120px 1fr 28px;gap:8px;align-items:center;font-size:12.5px;margin-bottom:3px}
+.track{height:12px;background:var(--bg);border-radius:4px;overflow:hidden}
+.fill{display:block;height:100%;border-radius:4px;transition:width .9s ease-out}
+.fill.bad{background:var(--risk)}.fill.good{background:var(--safe)}.fill.mid{background:#d97706}
+.laws{padding:10px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;overflow:auto}
+.laws>.minor{grid-column:1/-1}
+.lq{border:1.5px solid var(--line);border-radius:12px;padding:8px 11px;background:#fff}
+.lq.ok{border-color:var(--safe-m)}.lq.no{border-color:var(--risk-m)}
+.lq>p:not(.lw){margin:0 0 6px;font-size:13.5px;display:flex;gap:7px}
+.qn{flex:none;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font:700 11px var(--mono);display:grid;place-items:center}
+.lw{font-size:12px;line-height:1.45;color:var(--ink2);margin:6px 0 0}
+.lq.ok .seg button[aria-checked=true]{background:var(--safe)}.lq.no .seg button[aria-checked=true]{background:var(--risk)}
+
+/* ---- module 6 ---- */
+.r6{flex:1;min-height:0;display:grid;grid-template-columns:1fr 250px;gap:14px;padding:12px 16px}
+.left6{display:flex;flex-direction:column;gap:10px;min-height:0}
+.cards6{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+.fb6{background:var(--bg);border-radius:10px;padding:8px 12px;font-size:12.5px;line-height:1.45;color:var(--ink2);min-height:60px}
+.fb6 i{color:var(--mut)}.okc{color:var(--safe-d)}.noc{color:var(--risk)}
+.vd{font-size:12px;font-weight:700;margin-left:auto;margin-right:8px}.c6.ok .vd{color:var(--safe-d)}.c6.no .vd{color:var(--risk)}
+.c6{border:1.5px solid var(--line);border-radius:12px;padding:7px 10px;background:#fff;display:flex;flex-direction:column}
+.c6.ok{border-color:var(--safe-m)}.c6.no{border-color:var(--risk-m)}
+.c6h{display:flex;align-items:center}
+.tk{font:700 10.5px var(--mono);color:var(--mut);background:var(--bg);border-radius:5px;padding:1px 6px}
+.c6 p{margin:4px 0 6px;font-size:12.5px;line-height:1.4;color:var(--ink2);flex:1}
+.c6b{display:flex;gap:6px}
+.c6b button{flex:1;white-space:nowrap;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:3px 4px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink2)}
+.c6b .ship[aria-pressed=true]{background:var(--safe);border-color:var(--safe);color:#fff}
+.c6b .fixb[aria-pressed=true]{background:var(--risk);border-color:var(--risk);color:#fff}
+.c6.no .c6b button[aria-pressed=true]{opacity:.75}
+.c6 .lw{font-size:12px}.c6 .lw i{color:var(--mut)}
+.launch{border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:10px 12px;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+.lh{display:flex;justify-content:space-between;align-items:baseline}.lh span{font-size:12px;color:var(--mut)}
+.lrows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;}
+.lrows li{display:grid;grid-template-columns:58px 1fr auto;gap:5px;font-size:12px;align-items:center;color:var(--ink2)}
+.lrows li b{font-size:11.5px;color:var(--mut)}.lrows li.ok b{color:var(--safe-d)}
+.rocket{position:absolute;right:12px;top:40px;width:14px;height:136px}
+.meter{width:100%;height:100%;background:var(--bg);border-radius:7px;display:flex;align-items:flex-end;overflow:hidden}
+.meter span{display:block;width:100%;background:linear-gradient(var(--safe),#14b8a6);border-radius:7px;transition:height 1s ease-out}
+.signed{border-top:1px dashed var(--line);padding-top:6px}
+.signed p{margin:0;font-size:13px}.signed small{color:var(--mut)}
+.take{margin:6px 0;padding-left:16px;font-size:12px;color:var(--ink2);line-height:1.4}
+.launch .fb input{flex:1}
+.fb{flex-wrap:wrap}
+
+@media (max-width:1100px){.m1cards,.m1bins,.fields,.laws,.cards6,.tools{grid-template-columns:1fr}.cards6{grid-template-columns:1fr 1fr}.r6,.leak,.harms{grid-template-columns:1fr}.db:has(#x3s5),.db:has(#h4s4){grid-template-columns:1fr}}
+@media print{
+  body{display:block;overflow:visible;background:#fff}nav,.foot,.col,.labhead,.left6,.skip,.go,.fb,.rocket{display:none!important}
+  main,.body,.lab,.r6{display:block;height:auto;padding:0;border:0}
+  .launch{border:0;max-width:640px}
+  .top{border:0}
+}
+
+.steps code,.hint code{overflow-wrap:anywhere;white-space:normal}
+#x3db td{word-break:break-all;font-size:12px}
+#x3wall .cmts li{padding:3px 8px}
+
+/* emoji tiles (match the Teaching Library cards) */
+.emo{line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.tile{position:relative;flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:17px;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--g) 46%,#fff),color-mix(in srgb,var(--g) 14%,#fff))}
+.tile .emo{filter:drop-shadow(0 1px 2px rgba(20,34,56,.18))}
+.tile.big{width:40px;height:40px;border-radius:11px;font-size:22px}
+.tdone{position:absolute;right:-4px;bottom:-4px;width:15px;height:15px;border-radius:50%;background:var(--safe);color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center;border:2px solid #fff}
+.brand{align-items:center}.brand b{font-size:17px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tk{font:600 11.5px system-ui,sans-serif;color:var(--ink2);background:none;padding:0}
+.lrows li{grid-template-columns:20px 1fr auto}.lrows .emo{font-size:14px}
+.c6h .vd{margin-left:0;margin-right:auto}
+
+/* ===== Night Shift ===== */
+.labhead .tabs{flex:none}
+.labhead .small{margin-left:auto}
+.lblx{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:4px 0 3px}
+.okc{color:var(--safe-d)}.noc{color:var(--risk)}
+.fbk{font-size:13px;border-radius:9px;padding:8px 11px;line-height:1.45;background:var(--bg);color:var(--ink2)}
+.fbk.ok{background:var(--safe-l);color:var(--safe-d)}.fbk.no{background:var(--risk-l);color:var(--risk)}
+.fbk ul{margin:4px 0 4px 18px;padding:0}.fbk code{font-size:12px}
+
+/* severity pills */
+.sev{font:700 10.5px system-ui;padding:2px 6px;border-radius:5px;text-align:center;white-space:nowrap;align-self:start}
+.sev.Critical{background:#991b1b;color:#fff}.sev.High{background:#fee2e2;color:#b91c1c}
+.sev.Medium{background:#fef3c7;color:#92400e}.sev.Low{background:#e0f2fe;color:#075985}
+
+/* m1 queue */
+.q1{flex:1;min-height:0;display:grid;grid-template-columns:288px 1fr}
+.alist{border-right:1px solid var(--line);overflow:auto}
+.al{display:grid;grid-template-columns:1fr 16px;gap:6px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:#fff;padding:5px 10px 5px 12px;cursor:pointer;color:var(--ink2)}
+.al:hover{background:var(--bg)}
+.al.sel{background:var(--kw-l);box-shadow:inset 3px 0 var(--kw)}
+.al .at b{display:block;font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.al .at small{font:11px var(--mono);color:var(--mut);display:flex;gap:6px;align-items:center;margin-top:2px}.al .sev{font-size:10px;padding:0 5px}
+.al .st{font-weight:800;font-size:13px}.al.ok .st{color:var(--safe)}.al.no .st{color:var(--risk)}
+.adet{padding:12px 16px;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto}
+.adet .dh{display:flex;gap:8px;align-items:center}.adet .dh small{font:12px var(--mono);color:var(--mut)}
+.adet h3{margin:0;font-size:16.5px;line-height:1.3}
+.ev{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+.ev li{background:var(--bg);border-radius:8px;padding:6px 10px;font-size:13px;color:var(--ink2);line-height:1.4}
+.ev code{font:12px var(--mono);color:var(--ink)}
+.dec{display:flex;gap:8px;margin-top:4px}
+.dbtn{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:8px;font-weight:600;font-size:13.5px;cursor:pointer;color:var(--ink2)}
+.dbtn.esc:hover,.dbtn.esc[aria-pressed=true]{border-color:#b91c1c;color:#b91c1c}
+.dbtn.esc[aria-pressed=true]{background:#fee2e2}
+.dbtn.cls:hover,.dbtn.cls[aria-pressed=true]{border-color:var(--safe);color:var(--safe-d)}
+.dbtn.cls[aria-pressed=true]{background:var(--safe-l)}
+.nexta{align-self:flex-start}
+.done1{margin:0;font-size:13px;color:var(--safe-d);font-weight:600}
+
+/* log viewer + tokens */
+.logv{font:12px/1.6 var(--mono);background:#fbfcfd;border:1px solid var(--line);border-radius:10px;padding:8px 10px;overflow:auto;color:var(--ink2)}
+.logv .ln{white-space:pre-wrap;word-break:break-word}
+.tok{font:inherit;line-height:inherit;border:0;background:transparent;color:var(--ink);padding:0 2px;margin:0 -1px;border-radius:4px;cursor:pointer;border-bottom:1.5px dotted #94a3b8}
+.tok:hover{background:var(--kw-l);color:var(--kw);border-bottom-color:var(--kw)}
+.tok.hit{background:var(--safe-l);color:var(--safe-d);font-weight:700;border-bottom:1.5px solid var(--safe)}
+.tok.miss{animation:miss .8s ease-out}
+@keyframes miss{0%,100%{background:transparent}20%,60%{background:var(--risk-l);color:var(--risk)}40%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
+.tok.pop{animation:pop .45s ease-out both}
+
+/* m2 investigation */
+.e2{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px 14px}
+.e2 .logv{flex:1;min-height:0}
+.qbar{display:flex;gap:10px;align-items:flex-start;background:var(--kw-l);border:1px solid #c7d2fe;border-radius:10px;padding:9px 12px;min-height:62px}
+.qbar>div>b{font-size:14px;color:var(--ink)}
+.qbar .qn{font:700 11.5px var(--mono);background:var(--kw);color:#fff;border-radius:999px;padding:2px 8px;white-space:nowrap;margin-top:1px}
+.qf{font-size:13px;margin-top:4px;line-height:1.45}.qf.ok{color:var(--safe-d)}.qf.no{color:var(--risk)}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.slot{border:1.5px dashed #cbd5e1;border-radius:10px;padding:6px 9px;background:#fff;min-width:0}
+.slot small{display:block;font-size:11px;color:var(--mut);font-weight:600}
+.slot b{display:block;font:700 13px var(--mono);color:var(--mut);overflow-wrap:anywhere}
+.slot.on{border-style:solid;border-color:var(--kw)}
+.slot.done{border-style:solid;border-color:var(--safe-m);background:var(--safe-l)}.slot.done b{color:var(--safe-d)}
+
+/* m3 containment */
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 14px 8px}
+.act{border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:7px 10px;font-size:13px;font-weight:600;text-align:left;cursor:pointer;color:var(--ink2)}
+.act:hover{border-color:#cbd5e1}.act[aria-pressed=true]{border-color:var(--ink);color:var(--ink);box-shadow:0 0 0 3px #e2e8f0}
+.c3{display:grid;grid-template-columns:minmax(0,1.2fr) 34px minmax(0,.8fr) 34px minmax(0,1.1fr);align-items:stretch;padding:12px 14px 0}
+.pcl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.pcl li{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;color:var(--ink2);border-bottom:1px dashed var(--line);padding:2px 0}
+.pcl li:last-child{border-bottom:0}
+.pcl code{font-size:11.5px}.pcl small{color:var(--mut);font-size:11px}
+.pcl b{font-weight:700;white-space:nowrap}.pcl b.bad{color:var(--risk)}.pcl b.good{color:var(--safe-d)}
+.c3res{margin:12px 14px;min-height:84px}
+.outs{display:flex;gap:8px;flex-wrap:wrap}
+.outs .o{font-size:13.5px;border-radius:8px;padding:7px 12px;font-weight:600}
+.o.good{background:var(--safe-l);color:var(--safe-d)}.o.bad{background:var(--risk-l);color:var(--risk)}.o.warn{background:#fef3c7;color:#92400e}
+.m3b{padding:14px 16px;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.m3b .opts{display:flex;flex-direction:column;gap:6px}
+.m3b .opt{display:block}.m3b .opt.on{border-color:var(--ink2)}
+.m3b .opt .cb{font-size:15px;margin-right:4px}
+.m3b .opt small{display:block;margin:3px 0 0 24px;font-size:12.5px;font-weight:400}
+.m3b .why{margin:0}
+.m3b .fb{margin:0}
+
+/* m4 decode */
+.d4{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;padding:8px 14px;overflow:auto}.d4>*{flex:none}
+.ptree .logv{border:0;padding:2px 0;background:none}
+textarea.b64{width:100%;height:40px;font:11.5px/1.45 var(--mono);border:1.5px solid #cbd5e1;border-radius:8px;padding:6px 8px;resize:none;color:var(--ink);word-break:break-all}
+textarea.b64:focus{border-color:var(--kw);outline:none;box-shadow:0 0 0 3px var(--kw-l)}
+.d4 .fb{margin:5px 0}
+.d4 .box{padding:5px 10px}
+.d4 .m1q .opts{gap:4px}
+.d4 .m1q .opt{padding:5px 10px}
+.d4out{font-size:12.5px;min-height:40px}
+.d4out .minor{display:block;margin-top:2px}
+.note4{font-size:13px;color:var(--ink2);background:var(--gold-l);border:1px solid #f4e1a1;border-radius:9px;padding:7px 11px;min-height:36px}
+.d4 .m1q{margin:0}
+.d4b{padding:12px 14px;display:flex;flex-direction:column;gap:9px;overflow:auto;flex:1;min-height:0}
+.d4b .qq{margin:0}
+table.tasks4 td{font-size:11.5px;padding:5px 7px;vertical-align:top;word-break:break-word;cursor:pointer}
+table.tasks4 td:first-child{font-family:inherit;font-weight:600;font-size:12.5px;width:150px}
+table.tasks4 td.sm{font-family:inherit;white-space:nowrap;color:var(--mut)}
+table.tasks4 tr:hover td{background:var(--bg)}
+table.tasks4 tr.yes.good td{background:var(--safe-l);color:var(--safe-d)}
+table.tasks4 tr.yes:not(.good) td{background:var(--risk-l)}
+
+/* m5 phishing */
+.logv.mail{font-size:12.5px}
+.clues{display:inline-flex;gap:6px;margin-left:8px;vertical-align:1px}
+.cl5{font:600 11px system-ui;color:var(--mut);border:1px solid var(--line);background:#fff;border-radius:999px;padding:1px 7px}
+.cl5.on{color:var(--safe-d);border-color:var(--safe-m);background:var(--safe-l)}
+
+/* m6 handoff */
+.h6{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 14px 12px;gap:4px;overflow:auto}
+.h6head,.h6r{display:grid;grid-template-columns:1fr repeat(4,70px);align-items:center;gap:2px}
+.h6head span{font-size:11.5px;font-weight:700;color:var(--ink2);text-align:center;white-space:nowrap}
+.h6r{border:1.5px solid var(--line);border-radius:9px;padding:4px 6px 4px 10px;background:#fff}
+.h6r.ok{border-color:var(--safe-m);background:#f7fcfb}.h6r.no{border-color:var(--risk-m)}
+.h6t{font-size:13px;color:var(--ink2);line-height:1.35;display:block;text-align:left;position:relative;padding-left:18px}
+.h6t .vd{position:absolute;left:0;top:0;font-weight:800}.h6r.ok .vd{color:var(--safe)}.h6r.no .vd{color:var(--risk)}
+.ph{justify-self:center;width:30px;height:30px;border-radius:50%;border:0;background:none;font-size:18px;color:#94a3b8;cursor:pointer;line-height:1}
+.ph:hover{color:var(--kw);background:var(--kw-l)}
+.ph[aria-pressed=true]{color:var(--ink)}.h6r.ok .ph[aria-pressed=true]{color:var(--safe)}.h6r.no .ph[aria-pressed=true]{color:var(--risk)}
+.h6 .fbk{margin-top:6px;min-height:42px}
+.rep{padding:14px 18px;display:flex;flex-direction:column;gap:10px;overflow:auto;flex:1;min-height:0}
+.rh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.rh b{font-size:17px}.rh span{font-size:12.5px;color:var(--mut)}
+.rgrid{display:grid;grid-template-columns:1.1fr 1fr;gap:18px}
+.rbig{margin:0 0 6px;font-size:14px;font-weight:600}
+.rcases,.iocs,.watch{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.rcases li{display:grid;grid-template-columns:22px 1fr 16px;gap:6px;align-items:start;font-size:13px}
+.rcases li small{display:block;color:var(--mut);font-size:12px}
+.rcases .rk{color:var(--safe)}
+.iocs li{font:12.5px var(--mono);color:var(--ink)}.iocs small{font:11.5px system-ui;color:var(--mut);margin-left:4px}
+.watch li{font-size:12.5px;color:var(--ink2)}.watch li::before{content:"• "}
+.rsign{border-top:1px solid var(--line);padding-top:10px}
+.rsign p{margin:0 0 6px;font-size:13.5px}
+.rsign input{flex:1;font:14px system-ui;padding:6px 9px;border:1.5px solid #cbd5e1;border-radius:7px}
+
+@media print{
+  body{display:block;overflow:visible;background:#fff}
+  nav,.foot,.col,.labhead,.skip,#h6paneA,.rsign .go,.rsign .fb,.rsign label,.rsign .minor{display:none!important}
+  main,.body,.lab,.tabpane,.rep{display:block!important;height:auto;padding:0;border:0;overflow:visible}
+  #h6paneB{display:block!important}
+  .tabpane[hidden],.pblock{display:none!important}
+}
+
+/* ===== The Label ===== */
+.minor2{font-size:12.5px;color:var(--ink2);margin:6px 0 0;line-height:1.45}
+.picwrap{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#e2e8f0;line-height:0}
+.picwrap svg.pic{width:100%;height:auto;display:block;aspect-ratio:16/10}
+.picwrap.sm{width:230px;flex:none}.picwrap.xs{width:100%}.picwrap.md{width:100%}
+.pin{position:absolute;top:8px;right:8px;border:0;border-radius:999px;background:rgba(15,23,42,.82);color:#fff;font:600 12.5px system-ui;padding:5px 11px;cursor:pointer;line-height:1.3}
+.pin:hover,.pin[aria-expanded=true]{background:#db2777}
+.pcap{font-size:13px;color:var(--ink2);margin:8px 0 0}
+/* credential panel */
+.cred{border:1.5px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;font-size:13px}
+.credh{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);background:#fbfcfd}
+.credh .ci{width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:13px;flex:none}
+.credh b{font-size:13.5px}
+.credst{display:flex;gap:7px;align-items:center;padding:6px 12px;font-weight:600;font-size:12.5px}
+.credst span{font-weight:800}
+.credst.ok{background:var(--safe-l);color:var(--safe-d)}.credst.bad{background:var(--risk-l);color:var(--risk)}
+.credst.warn{background:#fef3c7;color:#92400e}.credst.none{background:var(--bg);color:var(--mut)}
+.cred dl{margin:0;padding:4px 12px 8px}
+.cred dl div{display:grid;grid-template-columns:112px 1fr;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.cred dl div:last-child{border-bottom:0}
+.cred dt{color:var(--mut);font-size:12px}.cred dd{margin:0;color:var(--ink);font-weight:500}
+.cred dl div.flag dd{color:var(--risk)}
+.credempty{border:1.5px dashed #cbd5e1;border-radius:12px;padding:18px;text-align:center}
+/* m1 */
+.l1{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:12px;padding:12px 14px;overflow:auto}
+.l1q{grid-column:1/-1}
+.l1q .qq{margin:0 0 6px}.l1q .opts{display:flex;flex-direction:column;gap:5px}
+.qn2{font:700 11px var(--mono);background:var(--kw);color:#fff;border-radius:999px;padding:1px 7px;margin-right:4px;vertical-align:1px}
+/* m2 */
+.s2{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);grid-template-rows:auto 24px auto;padding:12px 14px 0;align-items:stretch}
+#s2cv{width:100%;max-width:250px;aspect-ratio:48/30;image-rendering:pixelated;border-radius:6px;display:block;border:1px solid var(--line)}
+#s2cv.edit{cursor:crosshair;box-shadow:0 0 0 3px var(--kw-l)}
+.hex{display:block;font:11.5px/1.5 var(--mono);word-break:break-all;color:var(--ink);background:var(--bg);border-radius:6px;padding:5px 7px}
+.hex .del{text-decoration:line-through;color:var(--mut)}
+.lab3{margin:0}.lab3 div{display:grid;grid-template-columns:78px 1fr;gap:6px;font-size:12.5px;padding:2px 0}
+.lab3 dt{color:var(--mut)}.lab3 dd{margin:0}.lab3 input{width:100%;font:12.5px system-ui;padding:2px 6px;border:1.5px solid var(--kw);border-radius:5px;background:var(--kw-l)}
+.ch.back::after{right:auto;left:2px;border-left:0;border-right:7px solid #cbd5e1}
+.ch.back .pk.go{animation-name:goHb}
+@keyframes goHb{0%{left:30px;opacity:0}15%{opacity:1}85%{opacity:1}100%{left:-150px;opacity:0}}
+.s2check{display:flex;gap:8px;align-items:flex-start;padding:12px 14px;flex-wrap:wrap}
+.s2res{flex:1 1 100%;min-height:58px}
+/* m3 */
+.c3w{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px 14px;overflow:auto}
+.chain{display:flex;align-items:center;gap:4px}
+.clink{color:#cbd5e1;font-weight:800;font-size:16px}.clink.on{color:var(--safe)}
+.mf{flex:1;min-width:0;border:1.5px dashed #cbd5e1;border-radius:10px;background:#fff;padding:6px 8px;text-align:left;cursor:pointer;display:grid;grid-template-columns:auto 1fr;column-gap:6px;position:relative}
+.mf:disabled{cursor:default;opacity:.55}
+.mf.on{border-style:solid;border-color:var(--safe-m)}.mf.sel{border-color:var(--ink);box-shadow:0 0 0 3px #e2e8f0}
+.mf.aih{border-color:var(--risk);background:var(--risk-l)}
+.mf .mfn{position:absolute;top:-8px;right:-6px;font:700 10.5px var(--mono);background:var(--ink);color:#fff;border-radius:999px;width:18px;height:18px;display:grid;place-items:center}
+.mf .mfe{grid-row:span 2;font-size:20px;align-self:center}
+.mf b{font-size:12.5px}.mf small{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c3low{display:flex;gap:12px;align-items:flex-start}
+.c3info{flex:1;min-width:0}
+/* m4 */
+.labhead .seg{margin:0;margin-left:auto;align-items:center}.labhead .seg .small{margin:0 6px 0 4px}
+#d4acts{grid-template-columns:repeat(4,minmax(0,1fr));padding:8px 14px 6px}#d4acts .act{text-align:center;padding:6px 4px}
+.d4s .picwrap{max-width:150px}
+.d4s .box{padding:6px 9px}
+.d4low .cred dl{padding:2px 12px 4px}
+.d4s{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr) 34px minmax(0,1fr);padding:10px 14px 0;align-items:stretch}
+.way{font-size:13px;font-weight:600;color:var(--ink2);padding-top:6px}
+.ltag{display:inline-block;font:600 11px system-ui;border-radius:999px;padding:1px 8px;margin:6px 4px 0 0}
+.ltag.ok{background:var(--safe-l);color:var(--safe-d)}.ltag.gone{background:var(--risk-l);color:var(--risk)}.ltag.wm{background:#ede9fe;color:#5b21b6}
+.d4low{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:10px 14px;min-height:0}
+.d4low .m1q{margin:0}.d4low .m1q .opts{display:flex;flex-direction:column;gap:5px}
+/* m5 */
+.v5{flex:1;min-height:0;display:grid;grid-template-columns:220px 1fr}
+.v5list{border-right:1px solid var(--line);overflow:auto}
+.v5i{display:grid;grid-template-columns:56px 1fr 14px;gap:8px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:#fff;padding:7px 10px;text-align:left;cursor:pointer}
+.v5i:hover{background:var(--bg)}.v5i.sel{background:var(--kw-l);box-shadow:inset 3px 0 var(--kw)}
+.v5i .thumb{width:56px;border-radius:5px;overflow:hidden;line-height:0}.v5i .thumb svg{width:56px;height:35px;display:block}
+.v5i b{display:block;font-size:12.5px;color:var(--ink);line-height:1.25}.v5i small{font-size:11px;color:var(--mut);line-height:1.25;display:block}
+.v5i .st{font-weight:800}.v5i.ok .st{color:var(--safe)}.v5i.no .st{color:var(--risk)}
+.v5det{padding:12px 14px;display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}
+.v5top .cred dl div{grid-template-columns:84px 1fr}
+.v5top{display:grid;grid-template-columns:190px 1fr;gap:12px;align-items:start}
+.v5det .qq{margin:0}.v5det .opts{display:flex;flex-direction:column;gap:5px}.v5det .why{margin:0}
+.v5det #v5next{align-self:flex-start}
+/* m6 */
+.p6{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:12px 14px;overflow:auto}
+.p6l{display:flex;flex-direction:column;gap:8px}
+.frow6{display:flex;flex-direction:column;gap:3px;margin-top:4px}
+.fl6{font-size:12px;font-weight:700;color:var(--mut)}
+.p6 .seg{margin:0;align-self:flex-start}.p6 .seg button{white-space:nowrap;font-size:11.5px}
+.p6 .picwrap.md{max-width:300px}
+.p6r{display:flex;flex-direction:column;gap:10px}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the lesson</a>
+<nav aria-label="Modules">
+  <div class="brand"><span class="tile big" style="--g:#db2777" aria-hidden="true"><span class="emo">🖼️</span></span><b>The Label</b></div>
+  <p class="story">You just joined the <b>Northgate Labs</b> communications team. A storm flooded the parking garage overnight, and every image must be checked before it goes online.</p>
+  <ol class="mods" id="mods"></ol>
+  <div class="navfoot">
+    <a href="https://jjirik77.github.io/#disc/d-cyber">← Teaching Library</a>
+    <button class="linkbtn" id="resetAll" type="button">Start over</button>
+    <p>Northgate Labs, its staff, products and images are fictional. Education Pathway National Center (EPNC) · CC BY-NC-SA 4.0</p></div>
+</nav>
+<main id="main" tabindex="-1"></main>
+<script>
+/* ===== Shared framework (Ship It Safely, Build It Right, Night Shift) ===== */
+const MODULES = [];
+const STORE = 'the-label-v1';
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ST = (() => { try { return JSON.parse(localStorage.getItem(STORE)) || null; } catch (e) { return null; } })() || { cur: 'm1', done: {}, data: {} };
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(ST)); } catch (e) {} };
+let LEAVE = [], KEY = null, CURMOD = null;
+
+const CHECK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4"><path d="M5 12l5 5 9-10"/></svg>';
+const ring = (p, done) => `<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="12.5" fill="${done ? '#0f766e' : 'none'}" stroke="#e2e8f0" stroke-width="3"/>${!done && p ? `<circle cx="15" cy="15" r="12.5" fill="none" stroke="#0f766e" stroke-width="3" stroke-dasharray="${78.5 * p} 78.5" transform="rotate(-90 15 15)" stroke-linecap="round"/>` : ''}</svg>`;
+const doneList = m => ST.done[m.id] || [];
+const progress = m => doneList(m).length / m.tasks.length;
+
+function drawNav() {
+  document.getElementById('mods').innerHTML = MODULES.map((m, i) => {
+    const p = progress(m), done = p >= 1, cur = m.id === ST.cur;
+    return `<li><a class="mod ${cur ? 'cur' : ''} ${done ? 'done' : ''}" href="#${m.id}" data-go="${m.id}" ${cur ? 'aria-current="page"' : ''}>
+      <span class="tile" style="--g:${m.g}" aria-hidden="true"><span class="emo">${m.emo}</span>${done ? '<span class="tdone">✓</span>' : ''}</span>
+      <span>${m.title}<small>${m.concept}</small></span>${done ? '<span class="vh"> (done)</span>' : ''}</a></li>`;
+  }).join('');
+}
+
+function paint() {
+  const m = CURMOD; if (!m) return;
+  const d = doneList(m); let nowSet = false;
+  document.querySelectorAll('#steps li').forEach(li => {
+    const ok = d.includes(li.dataset.k);
+    li.classList.toggle('done', ok);
+    li.querySelector('.ck').innerHTML = ok ? CHECK : '';
+    const now = !ok && !nowSet; li.classList.toggle('now', now); if (now) nowSet = true;
+  });
+  const all = d.length >= m.tasks.length;
+  const nx = document.getElementById('next'), last = MODULES.indexOf(m) === MODULES.length - 1;
+  if (last) { nx.style.visibility = 'hidden'; }
+  else { nx.className = 'btn ' + (all ? 'primary' : 'ghost'); nx.textContent = all ? 'Continue →' : 'Skip ahead →'; }
+  drawNav();
+}
+
+function mark(k) {
+  const m = CURMOD, d = ST.done[m.id] = ST.done[m.id] || [];
+  if (d.includes(k)) return;
+  d.push(k); save(); paint();
+}
+
+function show(id, focus) {
+  LEAVE.forEach(f => { try { f(); } catch (e) {} }); LEAVE = []; KEY = null;
+  const m = MODULES.find(x => x.id === id) || MODULES[0]; CURMOD = m; ST.cur = m.id; save();
+  const i = MODULES.indexOf(m);
+  const main = document.getElementById('main');
+  main.innerHTML = `
+  <header class="top">
+    <div class="ticket"><span class="tile big" style="--g:${m.g}" aria-hidden="true"><span class="emo">${m.emo}</span></span>
+      <div><h1>${m.heading}</h1><div class="from">${m.concept}</div></div></div>
+  </header>
+  <div class="body">
+    <div class="col">
+      <div class="memo"><div class="who"><span class="avatar" aria-hidden="true">${m.memo[0]}</span>${m.memo[1]}</div><p>${m.memo[2]}</p></div>
+      <div class="analogy"><b>The analogy</b><p>${m.analogy}</p></div>
+      <div class="steps"><h2>Your tasks</h2><ol id="steps">${m.tasks.map(([k, h]) => `<li data-k="${k}"><span class="ck" aria-hidden="true"></span><span>${h}</span></li>`).join('')}</ol>
+        ${m.hint ? `<p class="hint">${m.hint}</p>` : ''}</div>
+    </div>
+    <section class="lab" aria-label="${esc(m.labLabel)}">${m.lab}</section>
+  </div>
+  <footer class="foot">
+    <button class="btn ghost" id="prev" ${i === 0 ? 'disabled style="visibility:hidden"' : ''}>← ${i > 0 ? MODULES[i - 1].title : ''}</button>
+    <div class="dots" aria-hidden="true">${MODULES.map((x, j) => `<span class="dot ${j <= i ? 'on' : ''}"></span>`).join('')}</div>
+    <button class="btn" id="next"></button>
+  </footer>`;
+  document.getElementById('prev').onclick = () => show(MODULES[i - 1].id, true);
+  document.getElementById('next').onclick = () => { if (i < MODULES.length - 1) show(MODULES[i + 1].id, true); };
+  main.querySelectorAll('[data-fill]').forEach(c => {
+    c.tabIndex = 0; c.title = 'Click to fill in'; c.setAttribute('role', 'button');
+    const f = () => { const o = JSON.parse(c.dataset.fill); let first = null;
+      for (const [id, v] of Object.entries(o)) { const el = document.getElementById(id); if (!el) continue; el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); first = first || el; }
+      if (first) first.focus(); };
+    c.onclick = f; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } };
+  });
+  m.init(API);
+  paint();
+  if (focus) { main.focus({ preventScroll: true }); }
+  if (location.hash !== '#' + m.id) history.replaceState(null, '', '#' + m.id);
+}
+
+const API = {
+  $: id => document.getElementById(id),
+  mark, has: k => doneList(CURMOD).includes(k),
+  onKey: f => { KEY = f; },
+  onLeave: f => LEAVE.push(f),
+  data: (k, v) => { if (v === undefined) return ST.data[k]; ST.data[k] = v; save(); },
+  allDone: () => MODULES.every(m => progress(m) >= 1),
+  modules: () => MODULES, progress,
+};
+
+/* Animated walkthrough player shared by the anatomy labs.
+   steps: [{cap, ...}], draw(i, fresh), durations via dur(step). */
+function Player(api, { steps, draw, dur, ids }) {
+  const $ = api.$; let cur = -1, playing = false, timer = null;
+  const P = { steps, get cur() { return cur; } };
+  const spd = () => +$(ids.spd).value;
+  function btns() {
+    const n = steps.length;
+    $(ids.back).disabled = cur <= 0; $(ids.next).disabled = cur >= n - 1; $(ids.end).disabled = cur >= n - 1;
+    $(ids.play).innerHTML = playing ? '❚❚ Pause' : (cur >= n - 1 ? '↻ Replay' : '▶ Play');
+    $(ids.play).setAttribute('aria-label', playing ? 'Pause' : 'Play');
+  }
+  function go(i, fresh) { cur = i; draw(i, fresh, spd()); btns(); }
+  function tick() { if (!playing) return; if (cur >= steps.length - 1) { playing = false; btns(); return; }
+    go(cur + 1, true); timer = setTimeout(tick, dur(steps[cur]) / spd()); }
+  P.play = () => { if (cur >= steps.length - 1) cur = -1; playing = true; clearTimeout(timer); tick(); };
+  P.pause = () => { playing = false; clearTimeout(timer); btns(); };
+  P.next = () => { P.pause(); if (cur < steps.length - 1) go(cur + 1, true); };
+  P.back = () => { P.pause(); if (cur > 0) go(cur - 1, false); };
+  P.end = () => { P.pause(); go(steps.length - 1, false); };
+  P.restart = () => { P.pause(); cur = -1; P.play(); };
+  P.stop = () => { playing = false; clearTimeout(timer); };
+  return P;
+}
+function wirePlayer(api, ids, getP) {
+  const $ = api.$;
+  $(ids.play).onclick = () => { const P = getP(); if (!P) return; P.playing ? P.pause() : ($(ids.play).textContent.includes('Pause') ? P.pause() : P.play()); };
+  $(ids.next).onclick = () => getP() && getP().next();
+  $(ids.back).onclick = () => getP() && getP().back();
+  $(ids.end).onclick = () => getP() && getP().end();
+  $(ids.restart).onclick = () => getP() && getP().restart();
+  api.onKey(e => { const P = getP(); if (!P) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); P.next(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); P.back(); }
+    else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); $(ids.play).click(); } });
+  api.onLeave(() => { const P = getP(); if (P) P.stop(); });
+}
+function controlsHTML(pfx, idleCap) {
+  return `<div class="ctrl">
+    <button class="ib" id="${pfx}R" aria-label="Restart" title="Restart" disabled><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+    <button class="ib" id="${pfx}B" aria-label="Previous step" title="Previous step (←)" disabled><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button class="ib play" id="${pfx}P" aria-label="Play" disabled>▶ Play</button>
+    <button class="ib" id="${pfx}N" aria-label="Next step" title="Next step (→)" disabled><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button class="ib" id="${pfx}E" aria-label="Skip to the result" title="Skip to the result" disabled><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l7 6-7 6M17 6v12"/></svg></button>
+    <select id="${pfx}S" aria-label="Speed"><option value="0.6">Slow</option><option value="1" selected>Normal</option><option value="1.8">Fast</option></select>
+    <div class="cap" id="${pfx}C" aria-live="polite"><span>${idleCap}</span></div>
+  </div>`;
+}
+const pids = p => ({ restart: p + 'R', back: p + 'B', play: p + 'P', next: p + 'N', end: p + 'E', spd: p + 'S', cap: p + 'C' });
+function packet(el, label, cls, ms) {
+  if (REDUCE || !el) return; el.textContent = label; el.className = 'pk ' + (cls || ''); void el.offsetWidth;
+  el.style.setProperty('--d', Math.round(ms) + 'ms'); el.classList.add('go');
+}
+function setCap(api, p, i, n, html) { api.$(p + 'C').innerHTML = i >= 0 ? `<span class="n">${i + 1}/${n}</span><span>${html}</span>` : `<span>${html}</span>`; }
+function enableCtl(api, p, on) { ['R', 'P'].forEach(x => api.$(p + x).disabled = !on); }
+
+/* Print a report. Some embedded previews block window.print(); if no print dialog opens,
+   offer the report as a download that prints itself. */
+function printReport(btn, el) {
+  let opened = false; const f = () => { opened = true; };
+  window.addEventListener('beforeprint', f, { once: true });
+  try { window.print(); } catch (e) {}
+  setTimeout(() => {
+    window.removeEventListener('beforeprint', f); if (opened) return;
+    const old = document.querySelector('.pblock'); if (old) old.remove();
+    const css = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
+    const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(document.title)}: report</title><style>${css}
+      html,body{height:auto}body{display:block;overflow:visible;background:#fff;padding:24px;max-width:780px;margin:0 auto}.go,.fb,label.fl,.pblock{display:none!important}</style></head>
+      <body>${el.outerHTML}<script>window.onload=()=>print()<\/script></body></html>`;
+    const url = URL.createObjectURL(new Blob([doc], { type: 'text/html' }));
+    btn.insertAdjacentHTML('afterend', `<p class="minor pblock">This window blocks printing. <a href="${url}" download="report.html">Download the report</a>, open it, and print or save it as a PDF from there.</p>`);
+    const a = document.querySelector('.pblock a');
+    a.onclick = async e => {
+      const cl = window.claude, dl = cl && cl.use ? await cl.use('downloads').catch(() => null) : null;
+      if (!dl) return;
+      e.preventDefault();
+      try { await dl.save({ filename: 'report.html', data: doc }); } catch (err) { if (err && err.code !== 'declined') a.textContent = 'Download unavailable here'; }
+    };
+  }, 500);
+}
+
+function boot() {
+  document.addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || !KEY) return; KEY(e); });
+  document.getElementById('mods').addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); show(a.dataset.go, true); });
+  document.getElementById('resetAll').onclick = () => { if (confirm('Start over? This clears your progress in this browser.')) { ST = { cur: 'm1', done: {}, data: {} }; save(); show('m1', true); } };
+  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== ST.cur && MODULES.some(m => m.id === id)) show(id, true); });
+  const h = location.hash.slice(1);
+  show(MODULES.some(m => m.id === h) ? h : ST.cur);
+}
+
+/* ===== Night Shift kit: clickable log tokens ===== */
+// "[[text|key]]" inside a log line becomes a clickable token.
+const TOK = s => esc(s).replace(/\[\[(.+?)\|(\w+)\]\]/g, (m, t, k) => `<button type="button" class="tok" data-k="${k}">${t}</button>`);
+const logHTML = lines => lines.map(l => `<div class="ln">${TOK(l)}</div>`).join('');
+function flash(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 900); }
+function tabs(API, pfx, names, onSwitch) {
+  const $ = API.$;
+  const set = t => { names.forEach(n => { const on = n === t; $(pfx + 't' + n).setAttribute('aria-selected', on); $(pfx + 'pane' + n).hidden = !on; }); if (onSwitch) onSwitch(t); };
+  names.forEach(n => $(pfx + 't' + n).onclick = () => set(n));
+  return set;
+}
+
+/* ===== The Label: drawn scenes and the credential panel ===== */
+// Display order for answer options, so the right answer is not always first. Keeps original indexes.
+const ord = (n, k) => [...Array(n).keys()].map(i => (i + k) % n);
+// Photo-style SVG scenes for the flood story. All fictional. Each call gets unique ids.
+let PIC_N = 0;
+function pic(v, label) {
+  const u = 'p' + (++PIC_N) + '_', I = n => u + n, U = n => `url(#${u + n})`;
+  const rnd = (seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647)(7 + v.length * 31);
+  const grain = (op) => `<filter id="${I('gr')}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.2 -.35"/></filter>
+    <radialGradient id="${I('vig')}" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>`;
+  const finish = (op) => `<rect width="320" height="200" fill="${U('vig')}"/><rect width="320" height="200" filter="${U('gr')}" opacity="${op}"/>`;
+  const rain = (n, op) => { let r = ''; for (let i = 0; i < n; i++) { const x = rnd() * 340 - 10, y = rnd() * 200, l = 6 + rnd() * 10; r += `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x - l * .25).toFixed(1)}" y2="${(y + l).toFixed(1)}"/>`; } return `<g stroke="#e5e7eb" stroke-width=".6" opacity="${op}">${r}</g>`; };
+  const ripples = (y0, n, col) => { let r = ''; for (let i = 0; i < n; i++) { const y = y0 + rnd() * (200 - y0), x = rnd() * 300, w = 10 + rnd() * 40; r += `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x + w).toFixed(1)}" y2="${y.toFixed(1)}"/>`; } return `<g stroke="${col}" stroke-width=".8" opacity=".35" stroke-linecap="round">${r}</g>`; };
+  const facade = (van) => `
+    <rect x="34" y="34" width="270" height="118" fill="${U('conc')}"/>
+    ${[44, 76].map(y => `<rect x="40" y="${y}" width="258" height="20" fill="${U('dark')}"/>`).join('')}
+    ${[40, 82, 124, 166, 208, 250, 292].map(x => `<rect x="${x}" y="40" width="6" height="66" fill="#8f979e"/>`).join('')}
+    ${[64, 96].map(y => `<rect x="34" y="${y}" width="270" height="6" fill="#b6bcc1"/><rect x="34" y="${y + 6}" width="270" height="1.5" fill="#6b7279"/>`).join('')}
+    ${[60, 104, 190, 232].map(x => `<rect x="${x}" y="50" width="24" height="9" rx="2" fill="#475569" opacity=".8"/>`).join('')}
+    <rect x="118" y="108" width="104" height="44" fill="#12171d"/>
+    <rect x="118" y="104" width="104" height="5" fill="url(#${u}hz)"/>
+    ${[136, 170, 204].map(x => `<rect x="${x}" y="114" width="10" height="2" fill="#fef3c7"/><ellipse cx="${x + 5}" cy="117" rx="12" ry="5" fill="#fde68a" opacity=".12"/>`).join('')}
+    <rect x="240" y="108" width="46" height="16" rx="2" fill="#14532d"/><text x="263" y="119" font-size="8" font-weight="700" fill="#f0fdf4" text-anchor="middle" font-family="system-ui,Arial">PARKING</text>
+    <rect x="290" y="108" width="10" height="10" rx="1.5" fill="#1d4ed8"/><text x="295" y="116" font-size="8" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui,Arial">P</text>
+    <g><rect x="62" y="128" width="50" height="16" rx="5" fill="#7f1d1d"/><path d="M70 128 L78 119 H98 L106 128Z" fill="#991b1b"/><path d="M80 121 H96 L102 128 H74Z" fill="#1f2937" opacity=".85"/><rect x="104" y="131" width="6" height="3" fill="#fecaca"/></g>
+    ${van ? `<g><rect x="222" y="112" width="70" height="34" rx="3" fill="#f1f5f9"/><rect x="222" y="112" width="70" height="34" rx="3" fill="url(#${u}sh)"/><path d="M276 112 H286 Q292 112 292 120 V128 H276Z" fill="#334155"/><rect x="228" y="122" width="40" height="5" fill="#be123c"/><text x="248" y="137" font-size="6.5" font-weight="700" fill="#475569" text-anchor="middle" font-family="system-ui,Arial">SWIFTPARCEL</text></g>` : ''}
+    <rect x="18" y="62" width="3" height="84" fill="#374151"/><path d="M19 62 h14 v3 h-14z" fill="#374151"/><ellipse cx="31" cy="67" rx="10" ry="6" fill="#fef9c3" opacity=".35"/>`;
+  const S = {
+    garage: (van) => `<defs>${grain()}
+        <linearGradient id="${I('sky')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b8a99"/><stop offset="1" stop-color="#c3ccd4"/></linearGradient>
+        <linearGradient id="${I('conc')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a7aeb5"/><stop offset="1" stop-color="#868e96"/></linearGradient>
+        <linearGradient id="${I('dark')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f2630"/><stop offset="1" stop-color="#3a4452"/></linearGradient>
+        <linearGradient id="${I('sh')}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
+        <pattern id="${I('hz')}" width="10" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#facc15"/><rect x="5" width="5" height="5" fill="#111827"/></pattern>
+        <linearGradient id="${I('wat')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e6a52" stop-opacity=".92"/><stop offset="1" stop-color="#3f3d2e"/></linearGradient>
+        <filter id="${I('bl')}"><feGaussianBlur stdDeviation="1.4"/></filter>
+        <clipPath id="${I('wc')}"><rect y="138" width="320" height="62"/></clipPath></defs>
+      <rect width="320" height="200" fill="${U('sky')}"/>
+      <path d="M0 70 Q30 56 60 66 T120 60 T200 64 T320 58 V140 H0Z" fill="#6b7785" opacity=".55"/>
+      ${facade(van)}
+      <rect y="138" width="320" height="62" fill="${U('wat')}"/>
+      <g clip-path="${U('wc')}" opacity=".3" filter="${U('bl')}"><g transform="translate(0 276) scale(1 -1)">${facade(van)}</g></g>
+      ${ripples(140, 40, '#d6d3c4')}${rain(140, .35)}${finish(.16)}`,
+    ai: () => `<defs>
+        <linearGradient id="${I('sk')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c1d95"/><stop offset=".55" stop-color="#db2777"/><stop offset="1" stop-color="#fdba74"/></linearGradient>
+        <radialGradient id="${I('sun')}" cx=".72" cy=".42" r=".35"><stop offset="0" stop-color="#fff7ed"/><stop offset=".3" stop-color="#fed7aa" stop-opacity=".8"/><stop offset="1" stop-color="#fed7aa" stop-opacity="0"/></radialGradient>
+        <linearGradient id="${I('gl')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a5f3fc"/><stop offset=".5" stop-color="#0e7490"/><stop offset="1" stop-color="#f0abfc"/></linearGradient>
+        <linearGradient id="${I('wv')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient>
+        <linearGradient id="${I('car')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fb7185"/><stop offset="1" stop-color="#9f1239"/></linearGradient></defs>
+      <rect width="320" height="200" fill="${U('sk')}"/><rect width="320" height="200" fill="${U('sun')}"/>
+      <rect x="10" y="40" width="130" height="120" fill="${U('gl')}"/>${[0, 1, 2, 3, 4].map(i => `<line x1="${10 + i * 26}" y1="40" x2="${10 + i * 26}" y2="160" stroke="#ecfeff" stroke-width="1.2"/>`).join('')}${[0, 1, 2, 3].map(i => `<line x1="10" y1="${40 + i * 30}" x2="140" y2="${40 + i * 30}" stroke="#ecfeff" stroke-width="1.2"/>`).join('')}
+      <text x="75" y="34" font-size="9" font-weight="700" fill="#fdf4ff" text-anchor="middle" font-family="system-ui,Arial" letter-spacing="2">NORTHGATE</text>
+      <g transform="rotate(-16 210 82)"><path d="M168 92 Q170 74 196 70 L214 60 Q236 56 252 66 L264 74 Q272 78 270 90 Z" fill="${U('car')}"/><path d="M200 70 L214 62 Q232 59 246 67 L252 72 Z" fill="#0f172a" opacity=".85"/>
+        <circle cx="190" cy="94" r="9" fill="#0f172a"/><circle cx="190" cy="94" r="4" fill="#e5e7eb"/><circle cx="250" cy="94" r="9" fill="#0f172a"/><circle cx="250" cy="94" r="4" fill="#e5e7eb"/><circle cx="222" cy="95" r="8" fill="#0f172a"/>
+        <path d="M176 78 Q200 72 230 74" stroke="#fff" stroke-width="2" opacity=".6" fill="none"/></g>
+      <path d="M0 140 C40 96 90 170 150 128 C190 100 230 70 280 96 C300 106 312 120 320 116 V200 H0Z" fill="${U('wv')}"/>
+      <path d="M150 128 C190 100 230 70 280 96 C262 92 240 98 222 112" stroke="#f0f9ff" stroke-width="4" fill="none" stroke-linecap="round"/>
+      ${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<circle cx="${226 + i * 9}" cy="${86 + Math.sin(i) * 6}" r="${2 + (i % 3)}" fill="#f0f9ff" opacity=".9"/>`).join('')}
+      <path d="M0 170 C60 150 120 186 200 160 S300 170 320 160 V200 H0Z" fill="#1e40af" opacity=".8"/>`,
+    stair: () => `<defs>${grain()}
+        <linearGradient id="${I('wall')}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9ca3a8"/><stop offset="1" stop-color="#c5cacd"/></linearGradient>
+        <radialGradient id="${I('lt')}" cx=".55" cy="0" r=".7"><stop offset="0" stop-color="#fefce8" stop-opacity=".7"/><stop offset="1" stop-color="#fefce8" stop-opacity="0"/></radialGradient>
+        <linearGradient id="${I('wat')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5e5b46" stop-opacity=".9"/><stop offset="1" stop-color="#34322a"/></linearGradient></defs>
+      <rect width="320" height="200" fill="${U('wall')}"/><rect width="320" height="200" fill="${U('lt')}"/>
+      <rect x="150" y="6" width="70" height="5" rx="2" fill="#fffbeb"/>
+      <rect x="244" y="22" width="44" height="18" rx="2" fill="#052e16"/><text x="266" y="35" font-size="11" font-weight="800" fill="#4ade80" text-anchor="middle" font-family="system-ui,Arial">EXIT</text><ellipse cx="266" cy="31" rx="34" ry="16" fill="#4ade80" opacity=".12"/>
+      ${[...Array(8).keys()].map(i => { const x = 20 + i * 34, y = 178 - i * 18; return `<rect x="${x}" y="${y}" width="${320 - x}" height="4" fill="#d6d9db"/><rect x="${x}" y="${y + 4}" width="${320 - x}" height="14" fill="#8a9196"/><rect x="${x}" y="${y + 4}" width="${320 - x}" height="2" fill="#6b7277"/>`; }).join('')}
+      ${(() => { const ny = x => 178 - (x - 20) / 34 * 18; return `<path d="M14 ${ny(14) - 30} L300 ${ny(300) - 30}" stroke="#4b5563" stroke-width="3" stroke-linecap="round"/>` + [0, 1, 2, 3, 4].map(i => { const x = 44 + i * 58; return `<line x1="${x}" y1="${ny(x) - 30}" x2="${x}" y2="${ny(x) - 2}" stroke="#4b5563" stroke-width="2"/>`; }).join(''); })()}
+      <rect y="150" width="320" height="50" fill="${U('wat')}"/><ellipse cx="266" cy="166" rx="14" ry="3" fill="#4ade80" opacity=".25"/>
+      ${ripples(152, 24, '#d6d3c4')}${finish(.2)}`,
+    eye: () => `<defs>${grain()}
+        <linearGradient id="${I('sky')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa6b1"/><stop offset="1" stop-color="#d1d7dc"/></linearGradient>
+        <linearGradient id="${I('wat')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#857a5c"/><stop offset="1" stop-color="#4a4232"/></linearGradient>
+        <filter id="${I('soft')}"><feGaussianBlur stdDeviation=".35"/></filter></defs>
+      <g transform="rotate(3 160 100)" filter="${U('soft')}">
+      <rect x="-20" y="-20" width="360" height="240" fill="${U('sky')}"/>
+      <path d="M-20 92 L120 82 L120 40 L60 20 L-20 36Z" fill="#9b6b4f"/><path d="M-20 36 L60 20 L120 40 L-20 50Z" fill="#5b3a2e"/>${[0, 1].map(i => `<rect x="${10 + i * 50}" y="${52 - i * 4}" width="20" height="18" fill="#cbd5e1" stroke="#f8fafc" stroke-width="1.5"/>`).join('')}
+      <path d="M340 92 L200 82 L200 46 L262 26 L340 40Z" fill="#c8b99a"/><path d="M340 40 L262 26 L200 46 L340 54Z" fill="#475569"/><rect x="230" y="58" width="18" height="16" fill="#e2e8f0" stroke="#f8fafc" stroke-width="1.5"/><rect x="276" y="56" width="18" height="18" fill="#e2e8f0" stroke="#f8fafc" stroke-width="1.5"/>
+      <circle cx="150" cy="54" r="20" fill="#3f6212"/><circle cx="168" cy="62" r="16" fill="#4d7c0f"/><rect x="156" y="70" width="4" height="16" fill="#3f2a1d"/>
+      <path d="M-20 88 L120 80 L200 80 L340 88 V240 H-20Z" fill="${U('wat')}"/>
+      <g><path d="M34 122 L44 112 Q50 106 62 105 H92 Q102 106 108 114 L114 122Z" fill="#1e3a8a"/><path d="M50 112 Q54 108 62 108 H74 V116 H46Z" fill="#0f172a" opacity=".8"/><path d="M78 108 H92 Q99 109 102 116 H78Z" fill="#0f172a" opacity=".8"/><rect x="34" y="120" width="80" height="3" fill="#1e3a8a"/></g><path d="M28 123 Q70 119 120 124" stroke="#efe8d2" stroke-width="1" opacity=".6" fill="none"/>
+      <rect x="236" y="70" width="3" height="56" fill="#6b7280"/><polygon points="230,58 245,58 252,65 252,76 245,83 230,83 223,76 223,65" fill="#b91c1c" stroke="#fff" stroke-width="1.2"/><text x="237.5" y="73" font-size="7" font-weight="800" fill="#fff" text-anchor="middle" font-family="system-ui,Arial">STOP</text>
+      ${ripples(92, 46, '#efe8d2')}${rain(90, .25)}</g>${finish(.28)}`,
+    aerial: () => `<defs>${grain()}
+        <pattern id="${I('lawn')}" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#6f9a4c"/><rect width="4" height="8" fill="#76a352"/></pattern>
+        <linearGradient id="${I('roof')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4d7da"/><stop offset="1" stop-color="#a8adb2"/></linearGradient>
+        <filter id="${I('wb')}"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="14"/></filter></defs>
+      <rect width="320" height="200" fill="${U('lawn')}"/>
+      <rect x="0" y="92" width="320" height="16" fill="#52575c"/><rect x="146" y="0" width="16" height="200" fill="#52575c"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<rect x="${8 + i * 40}" y="99" width="16" height="1.5" fill="#f8fafc"/>`).join('')}
+      ${[[16, 14, 100, 60], [176, 10, 70, 46], [258, 16, 52, 64], [186, 122, 120, 66]].map(([x, y, w, h]) => `<rect x="${x + 5}" y="${y + 5}" width="${w}" height="${h}" fill="#1f2937" opacity=".35"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${U('roof')}"/><rect x="${x + w * .3}" y="${y + h * .3}" width="10" height="8" fill="#94a3b8"/>`).join('')}
+      <rect x="12" y="116" width="124" height="74" fill="#4b5056"/>${[...Array(30).keys()].map(i => { const c = ['#e5e7eb', '#1e3a8a', '#991b1b', '#111827', '#9ca3af', '#f8fafc'][i % 6]; return `<rect x="${18 + (i % 10) * 12}" y="${122 + Math.floor(i / 10) * 22}" width="7" height="13" rx="1.5" fill="${c}"/>`; }).join('')}
+      <path d="M0 150 Q40 126 90 140 T170 160 Q172 190 140 200 H0Z" fill="#7a6b48" opacity=".88" filter="${U('wb')}"/>
+      ${[[118, 70], [132, 76], [168, 72], [250, 96], [176, 116]].map(([x, y]) => `<circle cx="${x + 3}" cy="${y + 3}" r="8" fill="#1f2937" opacity=".3"/><circle cx="${x}" cy="${y}" r="8" fill="#2f5f2a"/>`).join('')}
+      ${finish(.14)}`,
+    poster: () => `<defs><linearGradient id="${I('bg')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#99f6e4"/><stop offset=".5" stop-color="#a5b4fc"/><stop offset="1" stop-color="#f0abfc"/></linearGradient>
+        <radialGradient id="${I('sn')}" cx=".8" cy=".2" r=".3"><stop offset="0" stop-color="#fef9c3"/><stop offset="1" stop-color="#fef9c3" stop-opacity="0"/></radialGradient></defs>
+      <rect width="320" height="200" fill="${U('bg')}"/><rect width="320" height="200" fill="${U('sn')}"/>
+      <path d="M0 150 Q70 120 140 140 T320 130 V200 H0Z" fill="#6ee7b7" opacity=".8"/><path d="M0 168 Q90 148 180 162 T320 156 V200 H0Z" fill="#34d399" opacity=".7"/>
+      <g transform="rotate(-4 86 104)"><rect x="24" y="52" width="124" height="96" rx="3" fill="#fff"/><rect x="30" y="58" width="112" height="76" fill="#8b9197"/><path d="M30 112 Q58 104 86 112 T142 110 V134 H30Z" fill="#5e5b46"/><rect x="58" y="74" width="56" height="34" fill="#2b3340"/><rect x="58" y="70" width="56" height="4" fill="#facc15"/></g>
+      <text x="168" y="86" font-size="26" font-weight="800" fill="#0f172a" font-family="system-ui,Arial">Cleanup Day</text>
+      <text x="170" y="108" font-size="13" fill="#1e293b" font-family="system-ui,Arial">Saturday · 9 AM</text><text x="170" y="126" font-size="13" fill="#1e293b" font-family="system-ui,Arial">Parking garage · Bring boots</text>`,
+  };
+  const crop = v === 'crop' || v === 'fill';
+  const body = v === 'van' || v === 'crop' ? S.garage(true) : v === 'fill' || v === 'pub' || v === 'garage' ? S.garage(false) : S[v]();
+  return `<svg class="pic" viewBox="${crop ? '36 24 272 170' : '0 0 320 200'}" role="img" aria-label="${esc(label || 'Photo')}" preserveAspectRatio="xMidYMid slice">${body}</svg>`;
+}
+// Content Credentials panel. rows: [[label, value, cls]]
+function credHTML(title, status, rows) {
+  const st = { ok: ['✓', 'Signature valid'], bad: ['✗', 'The file changed after it was signed'], warn: ['⚠', 'Signature valid, but the signer is not on the trust list'], none: ['—', 'No Content Credentials found'] }[status];
+  return `<div class="cred ${status}"><div class="credh"><span class="ci" aria-hidden="true">ⓘ</span><b>${title}</b></div>
+    <div class="credst ${status}"><span>${st[0]}</span>${st[1]}</div>
+    ${rows && rows.length ? `<dl>${rows.map(r => `<div class="${r[2] || ''}"><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl>` : ''}</div>`;
+}
+
+/* ===== Module 1: The label (reading Content Credentials) ===== */
+MODULES.push({
+  id: 'm1', emo: '🏷️', g: '#db2777', title: 'The label', concept: 'Content Credentials',
+  heading: 'The label: what does this photo say about itself?',
+  memo: ['RM', 'Rosa M., communications director', '"Photos of the flooded garage are pouring in. Before anything goes online, we check where it came from. Start with our own photographer\'s shot: open its Content Credentials and read them."'],
+  analogy: 'A food <em>nutrition label</em> tells you what went into your meal. It cannot tell you whether the meal is good. Content Credentials are a label for digital files: who made it, with what tools and what changed.',
+  tasks: [
+    ['open', 'Open the photo\'s Content Credentials.'],
+    ['read', 'Answer the three questions about the label.'],
+    ['limits', 'Answer Rosa\'s question about what a label cannot prove.'],
+  ],
+  hint: 'Content Credentials follow an open standard called <b>C2PA</b>, from the Coalition for Content Provenance and Authenticity. <b>Provenance</b> means the history of where something came from.',
+  labLabel: 'Content Credentials reader',
+  lab: `<div class="labhead"><b>garage_0642.jpg</b><span class="small">from the Northgate Labs photographer</span></div>
+    <div class="l1">
+      <div class="l1pic"><div class="picwrap">${pic('crop', 'Flooded parking garage entrance')}<button type="button" class="pin" id="l1pin" aria-expanded="false" aria-controls="l1cred">ⓘ Content Credentials</button></div>
+        <p class="pcap">Caption sent with the photo: <i>"Garage flooded at 3 AM."</i></p></div>
+      <div class="l1side"><div id="l1cred"><div class="credempty"><span class="wait">Select <b>ⓘ Content Credentials</b> on the photo to open its label.</span></div></div></div>
+      <div class="l1q" id="l1q" aria-live="polite"></div>
+    </div>`,
+  init(API) {
+    const $ = API.$;
+    const ROWS = [['Signed by', 'Northgate Labs'], ['Signed on', 'Dec 19, 2026, 6:42 AM'], ['Captured with', 'Fieldline X2 camera'],
+      ['Edited with', 'Lumen Photo: cropped, brightness adjusted'], ['AI tools used', 'None'], ['Ingredients', '1: the original camera capture']];
+    const Q = [
+      { p: 'Who signed this label?', o: [['Northgate Labs', true, 'Right. The signer is the organization that vouches for the label.'], ['The camera maker', false, 'The camera is listed as the tool, not the signer. Read the first row.'], ['Anyone who opened the file', false, 'Opening a file does not sign it. Read the first row.']] },
+      { p: 'Was AI used to make or change it?', o: [['No, none is listed', true, 'Right. If a C2PA tool had used AI, the label would say so.'], ['Yes, to adjust the brightness', false, 'Brightness is a normal edit. Look at the AI row.'], ['There is no way to tell', false, 'The label has a row for exactly this. Look again.']] },
+      { p: 'What changed after the photo was taken?', o: [['It was cropped and the brightness adjusted', true, 'Right. Normal edits, all on the record.'], ['Nothing at all', false, 'Look at the Edited with row.'], ['The water was added', false, 'No such edit appears. The label lists a crop and brightness only.']] },
+      { p: '<b>Rosa asks:</b> The label checks out. Does it prove the caption "Garage flooded at 3 AM" is true?', t: 'limits',
+        o: [['No. It shows who made the photo and how it was edited, not whether the caption is right.', true, 'Right. A label is a history, not a fact-check. Someone still has to confirm when the flood happened.'], ['Yes. A signed label means everything about the photo is true.', false, 'The signature proves who made the label and that nothing changed since. It says nothing about the caption.'], ['Yes, because no AI was used.', false, 'A real photo can still have a wrong caption.']] },
+    ];
+    let open = API.has('open');
+    const step = () => { const n = API.data('l1n') || 0; return n; };
+    function cred() {
+      $('l1pin').setAttribute('aria-expanded', open);
+      $('l1cred').innerHTML = open ? credHTML('Content Credentials', 'ok', ROWS) : `<div class="credempty"><span class="wait">Select <b>ⓘ Content Credentials</b> on the photo to open its label.</span></div>`;
+    }
+    function quiz(fb) {
+      const n = step();
+      if (!open) { $('l1q').innerHTML = ''; return; }
+      if (n >= Q.length) { $('l1q').innerHTML = `<div class="fbk ok"><b>Done.</b> ${Q[3].o[0][2]} Continue to see how the label is sealed.</div>`; return; }
+      const q = Q[n];
+      $('l1q').innerHTML = `<p class="qq"><span class="qn2">${n + 1}/4</span> ${q.p}</p><div class="opts">${ord(q.o.length, n + 1).map(i => `<button type="button" class="opt" data-o="${i}">${q.o[i][0]}</button>`).join('')}</div><p class="why" id="l1w">${fb || ''}</p>`;
+      $('l1q').querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const o = q.o[+b.dataset.o];
+        if (!o[1]) { b.classList.add('wrong'); $('l1w').innerHTML = `<span class="noc">${o[2]}</span>`; return; }
+        API.data('l1n', n + 1); if (n + 1 === 3) API.mark('read'); if (n + 1 === 4) API.mark('limits');
+        quiz(`<span class="okc">${o[2]}</span>`); const f = $('l1q').querySelector('.opt'); f && f.focus(); });
+    }
+    $('l1pin').onclick = () => { open = !open; if (open) API.mark('open'); cred(); quiz(); };
+    cred(); quiz();
+  }
+});
+
+/* ===== Module 2: The seal (hash + digital signature, done for real in the browser) ===== */
+MODULES.push({
+  id: 'm2', emo: '🔏', g: '#7c3aed', title: 'The seal', concept: 'Hashes and signatures',
+  heading: 'The seal: how does a label prove nothing changed?',
+  memo: ['RM', 'Rosa M., communications director', '"Anyone can type \'Northgate Labs\' into a file. So why trust the label? Because it is sealed with math. Watch how the seal is made, then try to break it."'],
+  analogy: 'A <em>wax seal</em> on a letter does two jobs. The stamp shows who sealed it, and a broken seal shows someone opened it. A <em>digital signature</em> does both jobs for a file.',
+  tasks: [
+    ['seal', 'Watch the photo get its fingerprint and its seal.'],
+    ['pixel', 'Change one pixel, then check the seal.'],
+    ['claim', 'Start over, change the date on the label, then check the seal.'],
+  ],
+  hint: 'The fingerprint is a <b>SHA-256 hash</b>: change one pixel and the whole fingerprint changes. The seal is made with a <b>private key</b> that only Northgate Labs holds. Everything here is computed for real in your browser.',
+  labLabel: 'Hash and signature lab',
+  lab: `${controlsHTML('s2', 'Select <b>&nbsp;▶ Play&nbsp;</b> to seal the photo.')}
+    <div class="s2">
+      <div class="box" id="s2b1"><div class="lbl"><span class="num">1</span>The photo <small id="s2px">2,560 pixels</small></div><canvas id="s2cv" width="64" height="40" aria-label="Pixel version of the garage photo"></canvas><p class="minor" id="s2tip">&nbsp;</p></div>
+      <div class="ch"><span class="pk" id="s2k1"></span></div>
+      <div class="box" id="s2b2"><div class="lbl"><span class="num">2</span>Fingerprint <small>SHA-256</small></div><code class="hex" id="s2hash"><span class="wait">not computed yet</span></code></div>
+      <div></div><div></div><div class="cv"><span class="pk" id="s2k2"></span></div>
+      <div class="box" id="s2b4"><div class="lbl"><span class="num">4</span>Seal <small>signature</small></div><code class="hex" id="s2sig"><span class="wait">not signed yet</span></code><p class="minor">🔑 Northgate Labs private key</p></div>
+      <div class="ch back"><span class="pk" id="s2k3"></span></div>
+      <div class="box" id="s2b3"><div class="lbl"><span class="num">3</span>Label</div><dl class="lab3" id="s2lab"></dl></div>
+    </div>
+    <div class="s2check"><button class="go" id="s2go" type="button" disabled>Check the seal</button><button class="go alt" id="s2reset" type="button" disabled>Start over</button>
+      <div class="s2res" id="s2res" aria-live="polite"><span class="wait">Seal the photo first.</span></div></div>`,
+  init(API) {
+    const $ = API.$, cv = $('s2cv'), cx = cv.getContext('2d', { willReadFrequently: true });
+    const DATE = 'Dec 19, 2026, 6:42 AM';
+    let keys = null, sealed = null, P = null, changedPx = false;
+    const W = 64, H = 40, IMG = new Image(); let imgOk = null;
+    const SRC = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(pic('garage', 'Garage').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" '));
+    const load = () => new Promise(res => { IMG.onload = () => res(true); IMG.onerror = () => res(false); IMG.src = SRC; });
+    async function paint() {
+      if (imgOk === null) imgOk = await load();
+      if (imgOk) { cx.clearRect(0, 0, W, H); cx.drawImage(IMG, 0, 0, W, H); try { cx.getImageData(0, 0, 1, 1); return; } catch (e) { imgOk = false; } }
+      cx.setTransform(W / 48, 0, 0, H / 30, 0, 0); simple(); cx.setTransform(1, 0, 0, 1, 0, 0);
+    }
+    function simple() {
+      const C = (x, y, w, h, c) => { cx.fillStyle = c; cx.fillRect(x, y, w, h); };
+      C(0, 0, 48, 30, '#cbd5e1'); C(0, 0, 48, 11, '#94a3b8'); C(5, 7, 38, 18, '#64748b'); C(5, 7, 38, 2, '#475569'); C(12, 12, 24, 13, '#1e293b');
+      C(39, 8, 3, 3, '#2563eb'); C(0, 21, 48, 9, '#3b82f6');
+      for (let x = 0; x < 48; x += 6) C(x + 1, 24, 3, 1, '#bfdbfe');
+      for (let x = 3; x < 48; x += 6) C(x, 27, 3, 1, '#bfdbfe');
+    }
+    const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+    const pixels = () => cx.getImageData(0, 0, W, H).data;
+    const hashPx = async () => hex(await crypto.subtle.digest('SHA-256', pixels()));
+    const claimOf = (date, h) => JSON.stringify({ signer: 'Northgate Labs', date, fingerprint: h });
+    async function prepare() {
+      await paint(); changedPx = false;
+      keys = keys || await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
+      const h = await hashPx();
+      const sig = hex(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, keys.privateKey, new TextEncoder().encode(claimOf(DATE, h))));
+      sealed = { h, sig, date: DATE };
+    }
+    function label(show, editable) {
+      $('s2lab').innerHTML = show ? `<div><dt>Signed by</dt><dd>Northgate Labs</dd></div>
+        <div><dt>Date</dt><dd>${editable ? `<input id="s2date" value="${esc(sealed.date)}" aria-label="Date on the label" maxlength="40">` : esc(sealed.date)}</dd></div>
+        <div><dt>Fingerprint</dt><dd><code>${sealed.h.slice(0, 16)}…</code></dd></div>` : '<span class="wait">waiting for the fingerprint</span>';
+      if (editable) $('s2date').oninput = e => { sealed.date = e.target.value; result(); };
+    }
+    function result(html) { $('s2res').innerHTML = html || '<span class="wait">Change a pixel or the date, then select <b>Check the seal</b>.</span>'; }
+    const STEPS = [
+      { k: 'px', cap: 'To a computer, the photo is just numbers: every pixel is a color. This one has 2,560 pixels.' },
+      { k: 'hash', cap: 'A <b>hash</b> turns all those numbers into a short <b>fingerprint</b>. The same photo always gives the same fingerprint.' },
+      { k: 'label', cap: 'The fingerprint goes into the <b>label</b>, along with who made it and when.' },
+      { k: 'sign', cap: 'Northgate Labs signs the label with its <b>private key</b>. That signature is the <b>seal</b>. Now try to break it.' },
+    ];
+    function draw(i, fresh, spd) {
+      const k = STEPS[i].k, lv = i; setCap(API, 's2', i, STEPS.length, STEPS[i].cap);
+      ['s2b1', 's2b2', 's2b3', 's2b4'].forEach((x, j) => $(x).classList.toggle('on', j === i));
+      $('s2hash').innerHTML = lv >= 1 ? sealed.h : '<span class="wait">not computed yet</span>';
+      label(lv >= 2, false);
+      $('s2sig').innerHTML = lv >= 3 ? sealed.sig.slice(0, 48) + '…' : '<span class="wait">not signed yet</span>';
+      if (fresh && k === 'hash') packet($('s2k1'), '2,560 pixels', '', 900 / spd);
+      if (fresh && k === 'label') packet($('s2k2'), 'fingerprint', 'good', 900 / spd);
+      if (fresh && k === 'sign') packet($('s2k3'), 'label', 'good', 900 / spd);
+      if (k === 'sign') unlock();
+    }
+    function unlock() {
+      API.mark('seal'); label(true, true); $('s2go').disabled = false; $('s2reset').disabled = false; cv.classList.add('edit');
+      $('s2tip').textContent = 'Click the photo to change a pixel.'; result();
+    }
+    const dur = () => 2800;
+    wirePlayer(API, pids('s2'), () => P);
+    cv.addEventListener('click', e => {
+      if (!cv.classList.contains('edit')) return;
+      const r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * W), y = Math.floor((e.clientY - r.top) / r.height * H);
+      cx.fillStyle = '#ff00ff'; cx.fillRect(x, y, 1, 1); changedPx = true;
+      $('s2px').textContent = '1 pixel changed'; result();
+    });
+    $('s2go').onclick = async () => {
+      const h = await hashPx(), d = sealed.date;
+      const sigOk = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, keys.publicKey,
+        new Uint8Array(sealed.sig.match(/../g).map(x => parseInt(x, 16))), new TextEncoder().encode(claimOf(d, sealed.h)));
+      const fpOk = h === sealed.h;
+      $('s2hash').innerHTML = fpOk ? sealed.h : `<span class="del">${sealed.h}</span><br>now: <b class="noc">${h}</b>`;
+      const row = (ok, t) => `<span class="o ${ok ? 'good' : 'bad'}">${ok ? '✓' : '✗'} ${t}</span>`;
+      let msg;
+      if (fpOk && sigOk) msg = 'Nothing has changed. Both checks pass.';
+      else if (!fpOk && sigOk) { msg = 'One pixel changed, and the fingerprint no longer matches the label. To hide it, someone would need a new seal, and only Northgate Labs has the key.'; API.mark('pixel'); }
+      else if (fpOk && !sigOk) { msg = 'The label says something different from what was sealed, so the seal no longer fits. Nobody can quietly change who, when or how.'; API.mark('claim'); }
+      else { msg = 'Both the photo and the label changed. A verify tool would flag this file.'; API.mark('pixel'); API.mark('claim'); }
+      $('s2res').innerHTML = `<div class="outs">${row(fpOk, fpOk ? 'Fingerprint matches the photo' : 'Fingerprint does not match the photo')}${row(sigOk, sigOk ? 'Seal matches the label' : 'Seal does not match the label')}</div><p class="minor2">${msg}</p>`;
+    };
+    $('s2reset').onclick = async () => { await prepare(); $('s2px').textContent = '2,560 pixels'; $('s2hash').innerHTML = sealed.h; $('s2sig').innerHTML = sealed.sig.slice(0, 48) + '…'; label(true, true); result(); };
+    label(false); enableCtl(API, 's2', false); ['s2B', 's2N', 's2E'].forEach(x => $(x).disabled = true);
+    prepare().then(() => { P = Player(API, { steps: STEPS, draw, dur, ids: pids('s2') }); enableCtl(API, 's2', true); if (API.has('seal')) { P.end(); } })
+      .catch(() => { $('s2res').innerHTML = '<span class="noc">This browser blocked the security functions this lab needs. Open the page over https, or try another browser.</span>'; });
+  }
+});
+
+/* ===== Module 3: The chain (edit history, ingredients) ===== */
+MODULES.push({
+  id: 'm3', emo: '⛓️', g: '#0891b2', title: 'The chain', concept: 'Edit history',
+  heading: 'The chain: every edit adds a link',
+  memo: ['RM', 'Rosa M., communications director', '"Our social media team posted a garage photo that looks a little too clean. Its label has a full history. Follow it from the camera to the website, and find where AI stepped in."'],
+  analogy: 'A famous <em>painting in a museum</em> comes with a record of every owner, sale and repair since the artist finished it. A file\'s Content Credentials keep that kind of record: each tool adds an entry that points back to the one before.',
+  tasks: [
+    ['build', 'Play the photo\'s history from camera to website.'],
+    ['ai', 'Click the step where AI changed the photo.'],
+    ['quiz', 'Answer: what does the chain still show after AI was used?'],
+  ],
+  hint: 'Each entry is called a <b>manifest</b>. The file it started from is called an <b>ingredient</b>. Only tools that support Content Credentials add entries.',
+  labLabel: 'Edit history player',
+  lab: `${controlsHTML('c3', 'Select <b>&nbsp;▶ Play&nbsp;</b> to follow the photo from the camera to the website.')}
+    <div class="c3w">
+      <div class="chain" id="c3chain"></div>
+      <div class="c3low"><div class="picwrap sm" id="c3pic"></div><div id="c3info" class="c3info" aria-live="polite"></div></div>
+      <div class="m1q" id="c3q" hidden></div>
+    </div>`,
+  init(API) {
+    const $ = API.$;
+    const ST = [
+      { e: '📷', t: 'Capture', tool: 'Fieldline X2 camera', who: 'Northgate Labs photographer', act: 'Photo taken', pic: 'van', ai: false,
+        cap: 'The camera signs the first entry the moment the photo is taken. There is no earlier ingredient.' },
+      { e: '✂️', t: 'Crop', tool: 'Lumen Photo', who: 'Social media team', act: 'Cropped', pic: 'crop', ai: false,
+        cap: 'The editor adds a second entry: "cropped." It lists the camera photo as its <b>ingredient</b>, so the chain stays connected.' },
+      { e: '🪄', t: 'Remove object', tool: 'Lumen Photo generative fill', who: 'Social media team', act: 'Delivery van removed', pic: 'fill', ai: true,
+        cap: 'A generative AI tool removes the delivery van and paints in the background. The entry says <b>generative AI was used</b>.' },
+      { e: '🌐', t: 'Publish', tool: 'Northgate website', who: 'Northgate Labs', act: 'Resized for the web', pic: 'fill', ai: false,
+        cap: 'The website resizes the photo and adds the last entry. Anyone can now read the full chain, from camera to screen.' },
+    ];
+    let P = null, cur = -1;
+    function chain(n, sel) {
+      $('c3chain').innerHTML = ST.map((s, i) => `${i ? `<span class="clink ${i <= n ? 'on' : ''}" aria-hidden="true">←</span>` : ''}
+        <button type="button" class="mf ${i <= n ? 'on' : ''} ${i === sel ? 'sel' : ''} ${API.has('ai') && s.ai ? 'aih' : ''}" data-i="${i}" ${i <= n ? '' : 'disabled'}>
+          <span class="mfn">${i + 1}</span><span class="mfe">${s.e}</span><b>${s.t}</b><small>${i <= n ? s.act : '…'}</small></button>`).join('');
+    }
+    function info(i) {
+      const s = ST[i];
+      $('c3pic').innerHTML = pic(s.pic, s.act);
+      $('c3info').innerHTML = credHTML(`Entry ${i + 1}: ${s.t}`, 'ok', [['Tool', s.tool], ['By', s.who], ['Action', s.act], ['Generative AI', s.ai ? '<b class="noc">Used</b>' : 'Not used', s.ai ? 'flag' : ''], ['Ingredient', i ? `Entry ${i} (${ST[i - 1].t})` : 'None, this is the original']]);
+    }
+    function draw(i, fresh) { cur = i; setCap(API, 'c3', i, ST.length, ST[i].cap); chain(i, i); info(i); if (i === ST.length - 1) { API.mark('build'); ask(); } }
+    wirePlayer(API, pids('c3'), () => P);
+    P = Player(API, { steps: ST, draw, dur: () => 3600, ids: pids('c3') }); enableCtl(API, 'c3', true);
+    $('c3chain').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b || b.disabled) return; const i = +b.dataset.i;
+      chain(cur, i); info(i);
+      if (API.has('build') && !API.has('ai')) {
+        if (ST[i].ai) { API.mark('ai'); chain(cur, i); setCap(API, 'c3', -1, 0, '<b>Found it.</b> Entry 3 says generative AI was used. The van was really there; the published photo just hides it.'); ask(); }
+        else setCap(API, 'c3', -1, 0, `Entry ${i + 1} is a normal step. Read each entry's <b>Generative AI</b> row.`);
+      }
+    });
+    function ask() {
+      const q = $('c3q'); if (!API.has('build')) return;
+      if (!API.has('ai')) { q.hidden = false; q.innerHTML = '<p class="qq"><b>Now click the entry where AI changed the photo.</b></p>'; return; }
+      q.hidden = false;
+      const O = [['The full history, including the AI edit, so viewers can decide for themselves', true, 'Right. Labels do not ban AI. They make it visible, so the AI edit is part of the record instead of a secret.'],
+        ['Nothing. Using AI erases the label.', false, 'The AI tool supports Content Credentials, so it added its own entry.'],
+        ['Only the final version of the photo', false, 'Each entry points back to its ingredient, so the whole chain is kept.']];
+      q.innerHTML = `<p class="qq"><b>The van was removed with AI. What does the label still show?</b></p><div class="opts">${ord(O.length, 2).map(i => `<button type="button" class="opt" data-o="${i}">${O[i][0]}</button>`).join('')}</div><p class="why" id="c3w"></p>`;
+      q.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const o = O[+b.dataset.o];
+        q.querySelectorAll('.opt').forEach(x => x.classList.remove('right', 'wrong')); b.classList.add(o[1] ? 'right' : 'wrong'); $('c3w').innerHTML = o[2]; if (o[1]) API.mark('quiz'); });
+      if (API.has('quiz')) { q.querySelector('[data-o="0"]').classList.add('right'); $('c3w').innerHTML = O[0][2]; }
+    }
+    chain(-1, -1); $('c3pic').innerHTML = pic('van', 'Garage entrance with a delivery van'); $('c3info').innerHTML = '<span class="wait">Each entry appears here as the photo moves along.</span>';
+    if (API.has('build')) P.end();
+  }
+});
+
+/* ===== Module 4: Lost labels (stripped metadata, durable credentials) ===== */
+MODULES.push({
+  id: 'm4', emo: '✂️', g: '#ea580c', title: 'Lost labels', concept: 'Stripped and durable credentials',
+  heading: 'Lost labels: where did the credentials go?',
+  memo: ['RM', 'Rosa M., communications director', '"Our photographer\'s shot is being shared everywhere, but most copies have no label at all. Find out how a label gets lost, and how newer credentials find their way back."'],
+  analogy: 'A <em>sticky note</em> on a box falls off the first time someone handles it. A label <em>printed into the cardboard</em> stays. Most Content Credentials ride along like the sticky note. Durable credentials add the printed-in kind.',
+  tasks: [
+    ['lose', 'Send the photo down a path that loses its label.'],
+    ['recover', 'Turn on durable credentials and get a lost label back.'],
+    ['none', 'Answer: what does a missing label tell you?'],
+  ],
+  hint: 'Labels live in a file\'s <b>metadata</b>, extra data many apps throw away. Durable credentials add an <b>invisible watermark</b> and keep a copy of the label online.',
+  labLabel: 'Label survival simulator',
+  lab: `<div class="labhead"><b>Choose how the photo travels</b>
+      <div class="seg sm" role="radiogroup" aria-label="Durable credentials"><span class="small">Durable credentials</span>
+        <button type="button" role="radio" id="d4off" aria-checked="true">Off</button><button type="button" role="radio" id="d4on" aria-checked="false">On</button></div></div>
+    <div class="acts" id="d4acts" role="group" aria-label="Ways to share the photo"></div>
+    ${controlsHTML('d4', 'Choose a way to share the photo. Then watch what happens to its label.')}
+    <div class="d4s">
+      <div class="box" id="d4b1"><div class="lbl"><span class="num">1</span>Original</div><div class="picwrap xs">${pic('crop', 'Original photo')}</div><div id="d4t1"></div></div>
+      <div class="ch"><span class="pk" id="d4k1"></span></div>
+      <div class="box" id="d4b2"><div class="lbl"><span class="num">2</span>On the way</div><div class="way" id="d4way"><span class="wait">waiting</span></div></div>
+      <div class="ch"><span class="pk" id="d4k2"></span></div>
+      <div class="box" id="d4b3"><div class="lbl"><span class="num">3</span>The copy</div><div class="picwrap xs" id="d4pic"></div><div id="d4t3"></div></div>
+    </div>
+    <div class="d4low"><div class="box" id="d4b4"><div class="lbl"><span class="num">4</span>Someone checks the copy</div><div id="d4out"><span class="wait">waiting</span></div></div>
+      <div class="m1q" id="d4q" hidden></div></div>`,
+  init(API) {
+    const $ = API.$;
+    const W = {
+      file: { l: '📎 Share the file', keep: true, how: 'The file is copied byte for byte. Its metadata goes with it.' },
+      shot: { l: '📱 Screenshot', keep: false, how: 'A screenshot is a brand-new image of the screen. None of the original\'s metadata comes along.' },
+      site: { l: '🌐 Upload to a site', keep: false, how: 'Many sites delete metadata on upload to save space or protect privacy. The label goes with it.' },
+      chat: { l: '💬 Chat app', keep: false, how: 'The app re-saves a smaller copy and drops the metadata.' },
+    };
+    let A = null, P = null, durable = !!API.data('d4dur');
+    $('d4acts').innerHTML = Object.entries(W).map(([k, w]) => `<button type="button" class="act" data-a="${k}" aria-pressed="false">${w.l}</button>`).join('');
+    const tag = (s) => s === 'on' ? '<span class="ltag ok">ⓘ Label attached</span>' : s === 'wm' ? '<span class="ltag wm">≋ Watermark in pixels</span>' : s === 'rec' ? '<span class="ltag ok">ⓘ Label recovered</span>' : '<span class="ltag gone">No label</span>';
+    function seg() { $('d4off').setAttribute('aria-checked', !durable); $('d4on').setAttribute('aria-checked', durable); }
+    function steps() {
+      const w = W[A], S = [{ k: 'orig', cap: `The original carries its label${durable ? ', plus an invisible watermark hidden in the pixels' : ''}.` }, { k: 'way', cap: w.how }];
+      if (w.keep) S.push({ k: 'res', cap: 'The copy still has its label. A verify tool shows the full history.' });
+      else if (!durable) S.push({ k: 'res', cap: 'The copy has <b>no label</b>. The photo is just as real as before, but its history is gone.' });
+      else { S.push({ k: 'look', cap: 'The label is gone, but the checker finds the <b>watermark</b> and uses it to look up the saved label online.' }); S.push({ k: 'res', cap: '<b>Label recovered.</b> The watermark survived because it is part of the picture itself, not the metadata.' }); }
+      return S;
+    }
+    function draw(i, fresh, spd) {
+      const S = P.steps, k = S[i].k, w = W[A]; setCap(API, 'd4', i, S.length, S[i].cap);
+      ['d4b1', 'd4b2', 'd4b3', 'd4b4'].forEach(x => $(x).classList.remove('on', 'bad'));
+      $(({ orig: 'd4b1', way: 'd4b2', look: 'd4b4', res: 'd4b4' })[k]).classList.add('on');
+      $('d4t1').innerHTML = tag('on') + (durable ? tag('wm') : '');
+      $('d4way').innerHTML = i >= 1 ? w.l : '<span class="wait">waiting</span>';
+      const after = i >= 1, keep = w.keep, rec = !keep && durable && (k === 'res');
+      $('d4pic').innerHTML = after ? pic(A === 'shot' ? 'crop' : 'crop', 'Copy of the photo') : '';
+      $('d4t3').innerHTML = !after ? '' : keep ? tag('on') + (durable ? tag('wm') : '') : rec ? tag('rec') + tag('wm') : tag('gone') + (durable ? tag('wm') : '');
+      if (k === 'res') {
+        $('d4out').innerHTML = keep ? credHTML('Content Credentials', 'ok', [['Signed by', 'Northgate Labs']])
+          : rec ? credHTML('Recovered from the watermark', 'ok', [['Signed by', 'Northgate Labs']])
+          : credHTML('Content Credentials', 'none', []);
+        if (!keep && !durable) API.mark('lose');
+        if (rec) API.mark('recover');
+        if (!keep && !durable) $('d4b4').classList.add('bad');
+        quiz();
+      } else if (k === 'look') $('d4out').innerHTML = '<p class="minor2">≋ Watermark found → looking up the label online…</p>';
+      else $('d4out').innerHTML = '<span class="wait">waiting</span>';
+      if (fresh && k === 'way') packet($('d4k1'), 'photo', '', 800 / spd);
+      if (fresh && (k === 'res' || k === 'look') && i === 2) packet($('d4k2'), keep ? 'photo + label' : 'photo only', keep ? 'good' : 'bad', 800 / spd);
+    }
+    wirePlayer(API, pids('d4'), () => P);
+    function run() { if (!A) return; if (P) P.stop(); P = Player(API, { steps: steps(), draw, dur: st => st.k === 'way' ? 3400 : 3000, ids: pids('d4') }); enableCtl(API, 'd4', true); P.play(); }
+    $('d4acts').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; A = b.dataset.a;
+      $('d4acts').querySelectorAll('[data-a]').forEach(x => x.setAttribute('aria-pressed', x === b)); run(); });
+    $('d4off').onclick = () => { durable = false; API.data('d4dur', 0); seg(); run(); };
+    $('d4on').onclick = () => { durable = true; API.data('d4dur', 1); seg(); run(); };
+    function quiz() {
+      const q = $('d4q'); if (!API.has('lose') || !q.hidden) return; q.hidden = false;
+      const O = [['Nothing for sure. Most real photos have no label yet, and labels are easy to lose.', true, 'Right. A missing label is a reason to check another way, not proof of anything.'],
+        ['It is fake.', false, 'You just watched a real photo lose its label in one step.'], ['It was made with AI.', false, 'Most AI images and most real photos alike have no label today.']];
+      q.innerHTML = `<p class="qq"><b>A photo has no Content Credentials. What does that tell you?</b></p><div class="opts">${ord(O.length, 1).map(i => `<button type="button" class="opt" data-o="${i}">${O[i][0]}</button>`).join('')}</div><p class="why" id="d4w"></p>`;
+      q.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const o = O[+b.dataset.o];
+        q.querySelectorAll('.opt').forEach(x => x.classList.remove('right', 'wrong')); b.classList.add(o[1] ? 'right' : 'wrong'); $('d4w').innerHTML = o[2]; if (o[1]) API.mark('none'); });
+      if (API.has('none')) { q.querySelector('[data-o="0"]').classList.add('right'); $('d4w').innerHTML = O[0][2]; }
+    }
+    seg(); enableCtl(API, 'd4', false); ['d4B', 'd4N', 'd4E'].forEach(x => $(x).disabled = true);
+    $('d4t1').innerHTML = tag('on') + (durable ? tag('wm') : ''); quiz();
+  }
+});
+
+/* ===== Module 5: The verify desk (what a check can and cannot tell you) ===== */
+const DESK = [
+  { id: 'A', pic: 'crop', t: 'Garage entrance', from: 'Our photographer', st: 'ok',
+    rows: [['Signed by', 'Northgate Labs'], ['Captured with', 'Fieldline X2 camera'], ['Edits', 'Cropped, brightness adjusted'], ['Generative AI', 'Not used']],
+    o: [['It came from our photographer, and we know every edit.', true, 'Right. A trusted signer, an intact seal and a full history. Still confirm the caption, as in The label.'],
+      ['It proves the flood was as bad as it looks.', false, 'The label shows history, not how bad things were. A real photo can still be framed to look worse.'],
+      ['Nothing. Labels can be faked.', false, 'Faking one would break the seal, as you saw in The seal. This one is intact.']] },
+  { id: 'B', pic: 'ai', t: 'Car floating past the lobby', from: 'Shared 40,000 times online', st: 'ok',
+    rows: [['Signed by', 'Imagine Studio (AI image service)'], ['Made with', 'Imagine Studio image generator'], ['Generative AI', '<b class="noc">Created with generative AI</b>', 'flag']],
+    o: [['An AI tool made it. It is not a photo of our flood.', true, 'Right. The label is honest: it says an AI tool created the image. It cannot run as a news photo.'],
+      ['It is real, because the label is valid.', false, 'A valid label means the history is accurate. Here, the accurate history says an AI tool made it.'],
+      ['Someone posted it to trick people.', false, 'The label shows how it was made, not why it was shared. Someone may have posted it as a joke or as art.']] },
+  { id: 'C', pic: 'stair', t: 'Flooded stairwell', from: 'Emailed by a contractor', st: 'bad',
+    rows: [['Signed by', 'Fieldline X2 camera'], ['Problem', '<b class="noc">The image no longer matches its fingerprint</b>', 'flag']],
+    o: [['It changed after it was signed. Do not trust its history; confirm it another way.', true, 'Right. Something in the pixels changed after sealing. It might be a harmless edit in an app without Content Credentials, or something worse. Either way, the history no longer applies.'],
+      ['It was made with AI.', false, 'The check only says the file changed. It does not say how.'],
+      ['It is fine, because it has a label.', false, 'Having a label is not enough. The seal on this one is broken.']] },
+  { id: 'D', pic: 'eye', t: 'Street under water', from: 'A staff member\'s phone, sent by chat', st: 'none', rows: [],
+    o: [['There is no history to check. Confirm it another way, like asking the person who took it.', true, 'Right. Ask the staff member, compare it with other photos of the same place, and run a reverse image search. Most real photos have no label yet.'],
+      ['It is fake.', false, 'Chat apps strip labels, as you saw in Lost labels. No label is not proof of anything.'],
+      ['It is real.', false, 'No label is not proof either way. You need another way to check.']] },
+  { id: 'E', pic: 'aerial', t: 'Aerial view of campus', from: 'A drone hobbyist', st: 'warn',
+    rows: [['Signed by', 'PixelPro Studio <small>(not on the trust list)</small>', 'flag'], ['Captured with', 'Drone camera'], ['Generative AI', 'Not used']],
+    o: [['Nothing changed since it was signed, but we cannot confirm who signed it.', true, 'Right. The seal is intact, but anyone can make a signing key. Verify tools trust signers on a <b>trust list</b>, and this signer is not on it. Contact the hobbyist to confirm.'],
+      ['It is fully verified.', false, 'The seal is intact, but the signer is unknown. Verified means a trusted signer too.'],
+      ['It has been tampered with.', false, 'The seal is intact, so nothing changed after signing. The issue is who signed it.']] },
+];
+MODULES.push({
+  id: 'm5', emo: '🔍', g: '#16a34a', title: 'The verify desk', concept: 'Verifying images',
+  heading: 'The verify desk: five images, five different answers',
+  memo: ['RM', 'Rosa M., communications director', '"Five images made the shortlist for our flood story. Check each one\'s credentials and tell me what we can honestly say about it. Not more, not less."'],
+  analogy: 'A <em>bank teller</em> checks a bill for the watermark, the security strip and the special ink. A missing feature is a reason to look closer, and a broken one is a reason to stop. No single check tells the whole story.',
+  tasks: [
+    ['open', 'Open an image and read its check.'],
+    ['all', 'Choose the honest answer for all five images.'],
+  ],
+  hint: 'Four results are possible: a valid label, a broken seal, an unknown signer, or no label at all. Each one supports a different conclusion.',
+  labLabel: 'Image verification desk',
+  lab: `<div class="labhead"><b>Shortlist</b><span class="small" id="v5count"></span></div>
+    <div class="v5"><div class="v5list" id="v5list"></div><div class="v5det" id="v5det" aria-live="polite"></div></div>`,
+  init(API) {
+    const $ = API.$;
+    const ans = API.data('v5ans') || {};
+    let cur = API.data('v5cur') || 0;
+    const ok = i => ans[i] !== undefined && DESK[i].o[ans[i]][1];
+    function list() {
+      $('v5list').innerHTML = DESK.map((d, i) => `<button type="button" class="v5i ${i === cur ? 'sel' : ''} ${ans[i] !== undefined ? (ok(i) ? 'ok' : 'no') : ''}" data-i="${i}" ${i === cur ? 'aria-current="true"' : ''}>
+        <span class="thumb">${pic(d.pic, d.t)}</span><span><b>${d.t}</b><small>${d.from}</small></span><span class="st">${ans[i] !== undefined ? (ok(i) ? '✓' : '✗') : ''}</span></button>`).join('');
+      const n = DESK.filter((d, i) => ok(i)).length; $('v5count').textContent = `${n} of 5 right`; if (n === 5) API.mark('all');
+    }
+    function det() {
+      const d = DESK[cur], a = ans[cur];
+      $('v5det').innerHTML = `<div class="v5top"><div class="picwrap md">${pic(d.pic, d.t)}</div>${credHTML('Check result', d.st, d.rows)}</div>
+        <p class="qq"><b>What can we honestly say about this image?</b></p>
+        <div class="opts">${ord(d.o.length, cur + 1).map(i => { const o = d.o[i]; return `<button type="button" class="opt ${a === i ? (o[1] ? 'right' : 'wrong') : ''}" data-o="${i}">${o[0]}</button>`; }).join('')}</div>
+        <p class="why">${a !== undefined ? (d.o[a][1] ? `<span class="okc">${d.o[a][2]}</span>` : `<span class="noc">${d.o[a][2]}</span>`) : ''}</p>
+        ${a !== undefined && ok(cur) && DESK.some((x, i) => !ok(i)) ? '<button type="button" class="go" id="v5next">Next image →</button>' : ''}`;
+      $('v5det').querySelectorAll('[data-o]').forEach(b => b.onclick = () => { ans[cur] = +b.dataset.o; API.data('v5ans', ans); list(); det(); const nb = $('v5det').querySelector(`[data-o="${b.dataset.o}"]`); nb && nb.focus(); });
+      if ($('v5next')) $('v5next').onclick = () => { const n = DESK.findIndex((x, i) => i > cur && !ok(i)); pick(n >= 0 ? n : DESK.findIndex((x, i) => !ok(i))); };
+    }
+    function pick(i) { cur = i; API.data('v5cur', i); API.mark('open'); list(); det(); }
+    $('v5list').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) pick(+b.dataset.i); });
+    list(); det();
+  }
+});
+
+/* ===== Module 6: The post (labeling your own work, verification report) ===== */
+MODULES.push({
+  id: 'm6', emo: '📰', g: '#2563eb', title: 'The post', concept: 'Labeling your own work',
+  heading: 'The post: label your own work honestly',
+  memo: ['RM', 'Rosa M., communications director', '"Nice work at the desk. Now it is your turn to create. You made a poster for Saturday\'s cleanup day, using your own photo and an AI-made background. Set up its Content Credentials, then sign the verification report."'],
+  analogy: 'At a bake sale, an <em>ingredients card</em> next to your cookies helps people decide, even if nobody asks. Labeling AI in your own work does the same: you say what went in, and others decide what to make of it.',
+  tasks: [
+    ['label', 'In <b>Your post</b>, set up a label that is honest and protects your privacy.'],
+    ['sign', 'In <b>Report</b>, sign it. Print it or save it as a PDF if your instructor asks.'],
+  ],
+  hint: 'A label can carry more than you mean to share. Photos can store the exact place they were taken.',
+  labLabel: 'Post labeling and verification report',
+  lab: `<div class="labhead"><div class="tabs" role="tablist">
+        <button role="tab" id="p6tA" aria-selected="true">Your post</button>
+        <button role="tab" id="p6tB" aria-selected="false">Report</button></div></div>
+    <div class="tabpane" id="p6paneA"><div class="p6">
+      <div class="p6l"><div class="picwrap md">${pic('poster', 'Cleanup Day poster')}</div>
+        <div class="p6f" id="p6f"></div>
+        <div class="fb"><button class="go" id="p6check" type="button">Attach the label</button></div></div>
+      <div class="p6r"><div id="p6cred"></div><div class="fbk" id="p6fb" aria-live="polite"><span class="wait">Choose each setting, then select <b>Attach the label</b>.</span></div></div>
+    </div></div>
+    <div class="tabpane" id="p6paneB" hidden><div class="rep" id="p6rep"></div></div>`,
+  init(API) {
+    const $ = API.$;
+    const F = [
+      { k: 'name', l: 'Creator name', o: [['you', 'Your name'], ['team', 'Northgate Comms team']] },
+      { k: 'gps', l: 'Where the photo was taken', o: [['in', 'Include exact GPS location'], ['out', 'Leave it out']] },
+      { k: 'ai', l: 'AI disclosure', o: [['say', 'Say an AI tool made the background'], ['skip', 'Leave it out']] },
+    ];
+    const set = Object.assign({ name: 'team', gps: 'in', ai: 'skip' }, API.data('p6set') || {});
+    function form() {
+      $('p6f').innerHTML = F.map(f => `<div class="frow6"><span class="fl6">${f.l}</span><div class="seg sm" role="radiogroup" aria-label="${f.l}">${f.o.map(o => `<button type="button" role="radio" data-k="${f.k}" data-v="${o[0]}" aria-checked="${set[f.k] === o[0]}">${o[1]}</button>`).join('')}</div></div>`).join('');
+      $('p6cred').innerHTML = credHTML('Content Credentials preview', 'ok', [
+        ['Signed by', set.name === 'you' ? 'You' : 'Northgate Comms team'], ['Made with', 'Lumen Photo'],
+        ['Ingredients', 'Your photo; AI background'], ['Generative AI', set.ai === 'say' ? 'Used: background' : '<span class="noc">Not stated</span>', set.ai === 'say' ? '' : 'flag'],
+        ['Location', set.gps === 'in' ? '<span class="noc">38.4512° N, 92.1123° W</span>' : 'Not included', set.gps === 'in' ? 'flag' : '']]);
+    }
+    $('p6f').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; set[b.dataset.k] = b.dataset.v; API.data('p6set', set); form(); $('p6fb').className = 'fbk'; $('p6fb').innerHTML = '<span class="wait">Select <b>Attach the label</b> when ready.</span>'; });
+    $('p6check').onclick = () => {
+      const issues = [];
+      if (set.ai !== 'say') issues.push('The background came from an AI tool. Leaving that out makes the label incomplete, and the AI tool\'s own entry would show it anyway.');
+      if (set.gps === 'in') issues.push('The exact GPS location tells anyone who opens the file where you were standing. A cleanup poster does not need it.');
+      const good = !issues.length;
+      $('p6fb').className = 'fbk ' + (good ? 'ok' : 'no');
+      $('p6fb').innerHTML = good ? `<b>Label attached.</b> It is honest about the AI background and keeps your location private. ${set.name === 'you' ? 'Your name is fine here; for a public post you could also use a team name.' : 'A team name works well for a public post.'}` : `<b>Not yet.</b><ul>${issues.map(x => `<li>${x}</li>`).join('')}</ul>`;
+      if (good) { API.mark('label'); report(); }
+    };
+    function report() {
+      const v = API.data('v5ans') || {}, signed = API.data('p6signed'), ready = API.has('label');
+      $('p6rep').innerHTML = `<div class="rh"><b>Image verification report</b><span>Northgate Labs communications</span></div>
+        <div class="rgrid"><div><p class="lblx">Flood story shortlist</p><ul class="rcases">${DESK.map((d, i) => { const a = v[i], ok = a !== undefined && d.o[a][1];
+          return `<li class="${ok ? 'ok' : ''}"><span class="emo">${{ ok: '✓', bad: '✗', warn: '⚠', none: '—' }[d.st]}</span><span><b>${d.t}</b><small>${ok ? d.o[a][0] : 'Not checked yet'}</small></span><b class="rk">${ok ? '✓' : ''}</b></li>`; }).join('')}</ul></div>
+          <div><p class="lblx">Your post</p><p class="rbig">Cleanup Day poster ${ready ? '✓' : ''}</p><p class="minor2">${ready ? 'Labeled: AI background disclosed, location left out.' : 'Not labeled yet.'}</p>
+            <p class="lblx">What a label can tell you</p><ul class="watch"><li>Who signed it and whether it changed since</li><li>Which tools and AI were used</li><li>Not whether a caption or story is true</li><li>A missing label proves nothing</li></ul></div></div>
+        <div class="rsign">${signed ? `<p>Signed by <b>${esc(signed.n || 'a Northgate team member')}</b> · ${signed.d}</p><button class="go" id="p6print" type="button">Print or save as PDF</button>`
+          : `<label class="fl" for="p6name">Your name for the report (stays in this browser)</label><div class="fb"><input id="p6name" maxlength="60" autocomplete="off"><button class="go" id="p6sign" type="button" ${ready ? '' : 'disabled'}>Sign the report</button></div>
+            <p class="minor">${ready ? 'Ready to sign.' : 'Label your post first.'}</p>`}</div>`;
+      if (signed) $('p6print').onclick = () => printReport($('p6print'), $('p6rep'));
+      else $('p6sign').onclick = () => { API.data('p6signed', { n: $('p6name').value.trim(), d: new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) }); API.mark('sign'); report(); };
+    }
+    form(); report();
+    if (API.has('label')) { $('p6fb').className = 'fbk ok'; $('p6fb').innerHTML = '<b>Label attached.</b> It is honest about the AI background and keeps your location private.'; }
+    const tab = tabs(API, 'p6', ['A', 'B']);
+    tab(API.has('label') ? 'B' : 'A');
+  }
+});
+
+
+boot();
+</script>
+</body>
+</html>
